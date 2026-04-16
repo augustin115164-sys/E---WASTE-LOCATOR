@@ -1,0 +1,50 @@
+1|MTC Industries|Nellore|+918309746855|makethecircuitindustries@gmail.com
+2|Insignia Labs Tech Pvt Ltd|Vijayawada|+919963430404|insignialabs@gmail.com
+3|Sri PCB Creations|Vijayawada|+919848552258|sripcbcreations@yahoo.com
+4|Nature Tec|Vijayawada|+918886051234|info@naturetec.in
+5|Coastal Cartons (P) Ltd|Visakhapatnam|+918912517244|coastalcartons@gmail.com
+6|Maruthi Lights|Vijayawada|+919246471777|maruthilights@gmail.com
+7|Sri Auto Systems|Vijayawada|+918662555777|srautosystems@rediffmail.com
+8|Kalpana Prints|Vijayawada|+918662473456|kalpanaprints@gmail.com
+9|Yuvaraj Electronics|Vijayawada|+919849251631|yuvaraj_ele@yahoo.co.in
+10|JVS Computer Center|Kakinada|+918842373737|jvskakinada@gmail.com
+11|Sujitha Ads|Guntur|+919848123456|sujithaads@gmail.com
+12|Dharranne Adds|Guntur|+919246412345|dharranne@gmail.com
+13|Sulakshana Circuits Ltd|Andhra Pradesh|+919866194011|information@sclpcb.com
+14|Metro Electronics|Visakhapatnam|+918912561234|metroele@gmail.com
+15|Aakash Electronics|Visakhapatnam|+918912701122|aakashele@yahoo.com
+16|Design Solutions|Visakhapatnam|+917013212345|designsol@gmail.com
+17|EPS Services|Visakhapatnam|+919989054321|eps_vsp@gmail.com
+18|SP India LED Company|Vijayawada|+919502166778|spledindia@gmail.com
+19|Future Ecotonics|Vijayawada|+918666644222|futureeco@gmail.com
+20|Patton Balaji Tanks|Visakhapatnam|+918912754321|pattonbalaji@gmail.com
+21|Sape Plastics Products|Visakhapatnam|+918912511122|sapeplastics@gmail.com
+22|Yadu Cables|Visakhapatnam|+918912577788|yaducables@gmail.com
+23|Sree Industries|Visakhapatnam|+918912518899|sreeind@gmail.com
+24|Triton Paints|Visakhapatnam|+918912533344|tritonpaints@gmail.com
+25|Ambuja Paints Ltd|Visakhapatnam|+918912514455|ambujapaints@gmail.com
+26|Sulakshana Circuits Ltd (SCL)|Hyderabad|+919866194011|information@sclpcb.com
+27|Argus Embedded Systems|Hyderabad|+917093535378|sales@emsysargus.com
+28|Srilin Electronics|Hyderabad|+914027122842|info@srilinelectronics.com
+29|Elite Circuit Technologies|Hyderabad|+919440436312|info@elitecircuits.com
+30|Apollo Micro Systems|Hyderabad|+914027167040|marketing@apollo-micro.com
+31|Anuvega Technologies|Hyderabad|+918790958936|sales@anuvega.com
+32|Kernex Microsystems|Hyderabad|+918414667600|info@kernex.in
+33|CircuitBEES Technologies|Hyderabad|+916300620284|info@circuitbees.com
+34|Flashline EMS Pvt Ltd|Hyderabad|+918121020371|sales@flashlineems.com
+35|MIC Electronics Ltd|Hyderabad|+914027122222|info@micelectronics.com
+36|Shankra Research & Dev|Hyderabad|+919177118833|info@shankraresearch.com
+37|E-Systems Ai-Tech|Hyderabad|+919100946270|sales@e-systems.in
+38|Ess Gee Electronics|Hyderabad|+919848032152|essgee.hyd@gmail.com
+39|IMTS Hub Pvt Ltd|Hyderabad|+916309800412|info@imts-hub.com
+40|Linear Circuits|Hyderabad|+919000506000|info@linearcircuits.com
+41|Planet Sigma Embedded|Hyderabad|+917702611123|info@planetsigma.com
+42|Reliable Technosystems|Hyderabad|+918106485353|sales@reliabletechnosystems.com
+43|Sri Micro Systems|Hyderabad|+919849032214|srimicrosystems@gmail.com
+44|TechFLUENT Solutions|Hyderabad|+914024228229|info@techfluent.in
+45|Vaaluka Solutions|Hyderabad|+918125472547|info@vaaluka.com
+46|Veratroniks|Hyderabad|+918096408842|info@veratroniks.com
+47|Meba Circuits|Hyderabad|+914027121444|mebacircuits@yahoo.com
+48|Circuit Labs|Hyderabad|+914027260140|circuitlabs@rediffmail.com
+49|Sapient Systems|Hyderabad|+914023077585|sapient_systems@yahoo.co.in
+50|Reliance Elektronik|Telangana|+914027142252|rel.elek@gmail.com

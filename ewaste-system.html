@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>eLocate — E-Waste Facility Management & Booking System</title>
+<meta name="description" content="Find certified e-waste recycling facilities near you. Book pickups, track your bookings, and help save the planet."/>
+
+<!-- =====================================================================
+     EMAILJS SETUP INSTRUCTIONS
+     =====================================================================
+     1. Sign up FREE at https://www.emailjs.com
+     2. Create an Email Service (Gmail recommended) → copy Service ID
+     3. Create TWO Email Templates:
+        - USER TEMPLATE ({{booking_id}}, {{user_name}}, {{facility_name}},
+          {{facility_address}}, {{date}}, {{time}}, {{item_category}},
+          {{item_qty}}, {{service_type}}, {{qr_url}})
+        - OWNER TEMPLATE (same variables as above)
+     4. Copy your Public Key from Account → API Keys
+     5. Replace the values in CONFIG below
+     ===================================================================== -->
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+
+<!-- Leaflet.js -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+<!-- QRCode.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<!-- Canvas Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   CSS DESIGN SYSTEM
+═══════════════════════════════════════════════════════════════════ */
+:root {
+  --bg-primary: #0a0d14;
+  --bg-secondary: #0f1320;
+  --bg-card: rgba(255,255,255,0.04);
+  --bg-card-hover: rgba(255,255,255,0.07);
+  --glass: rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.1);
+  --green-400: #4ade80;
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+  --green-glow: rgba(74, 222, 128, 0.15);
+  --emerald: #10b981;
+  --teal: #14b8a6;
+  --purple: #8b5cf6;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --text-primary: #f0f4f8;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: rgba(255,255,255,0.08);
+  --border-green: rgba(74,222,128,0.3);
+  --shadow-green: 0 0 30px rgba(74,222,128,0.1);
+  --shadow-card: 0 8px 32px rgba(0,0,0,0.4);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+  --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg-primary);
+  color:var(--text-primary);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,.heading{font-family:'Cormorant Garamond',serif}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg-secondary)}
+::-webkit-scrollbar-thumb{background:var(--green-600);border-radius:3px}
+
+/* ── ROLE SELECTOR ── */
+#role-selector{
+  position:fixed;inset:0;
+  background:linear-gradient(135deg,#050810 0%,#0a1020 50%,#050810 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:9999;
+  transition:opacity 0.5s ease,visibility 0.5s ease;
+}
+#role-selector.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.role-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3.5rem;font-weight:700;
+  background:linear-gradient(135deg,var(--green-400),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:0.5rem;letter-spacing:-1px;
+}
+.role-tagline{color:var(--text-secondary);font-size:1rem;margin-bottom:3rem;text-align:center}
+.role-cards{display:flex;gap:1.5rem;flex-wrap:wrap;justify-content:center}
+.role-card{
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+  padding:2.5rem 2rem;
+  width:240px;text-align:center;
+  cursor:pointer;
+  transition:var(--transition);
+  backdrop-filter:blur(20px);
+}
+.role-card:hover{
+  border-color:var(--green-400);
+  background:var(--green-glow);
+  transform:translateY(-4px);
+  box-shadow:var(--shadow-green);
+}
+.role-card-icon{font-size:3rem;margin-bottom:1rem}
+.role-card h3{font-family:'Cormorant Garamond',serif;font-size:1.5rem;margin-bottom:0.5rem}
+.role-card p{color:var(--text-secondary);font-size:0.85rem;line-height:1.5}
+
+/* ── GLOBAL COMPONENTS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  padding:0.6rem 1.4rem;border-radius:50px;
+  font-family:'Outfit',sans-serif;font-size:0.875rem;font-weight:600;
+  border:none;cursor:pointer;
+  transition:var(--transition);
+  text-decoration:none;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(0.96)}
+.btn-primary{
+  background:linear-gradient(135deg,var(--green-500),var(--teal));
+  color:#fff;
+  box-shadow:0 4px 15px rgba(34,197,94,0.3);
+}
+.btn-primary:hover{
+  box-shadow:0 6px 25px rgba(34,197,94,0.5);
+  transform:translateY(-1px);
+}
+.btn-outline{
+  background:transparent;
+  border:1px solid var(--border-green);
+  color:var(--green-400);
+}
+.btn-outline:hover{background:var(--green-glow);border-color:var(--green-400)}
+.btn-ghost{background:var(--glass);border:1px solid var(--border);color:var(--text-primary)}
+.btn-ghost:hover{background:var(--bg-card-hover);border-color:var(--glass-border)}
+.btn-danger{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:var(--red)}
+.btn-danger:hover{background:rgba(239,68,68,0.25)}
+.btn-sm{padding:0.4rem 1rem;font-size:0.8rem}
+.btn-lg{padding:0.85rem 2rem;font-size:1rem}
+
+.badge{
+  display:inline-flex;align-items:center;gap:0.3rem;
+  padding:0.2rem 0.7rem;border-radius:50px;
+  font-size:0.75rem;font-weight:600;
+}
+.badge-amber{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.3)}
+.badge-green{background:rgba(34,197,94,0.15);color:var(--green-400);border:1px solid rgba(34,197,94,0.3)}
+.badge-blue{background:rgba(59,130,246,0.15);color:var(--blue);border:1px solid rgba(59,130,246,0.3)}
+.badge-red{background:rgba(239,68,68,0.15);color:var(--red);border:1px solid rgba(239,68,68,0.3)}
+.badge-purple{background:rgba(139,92,246,0.15);color:var(--purple);border:1px solid rgba(139,92,246,0.3)}
+
+.card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.5rem;
+  backdrop-filter:blur(10px);
+  transition:var(--transition);
+}
+.card:hover{border-color:var(--glass-border);box-shadow:var(--shadow-card)}
+
+.form-group{margin-bottom:1.25rem}
+.form-label{
+  display:block;font-size:0.82rem;font-weight:600;
+  color:var(--text-secondary);margin-bottom:0.4rem;
+  text-transform:uppercase;letter-spacing:0.05em;
+}
+.form-control{
+  width:100%;padding:0.75rem 1rem;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  color:var(--text-primary);
+  font-family:'Outfit',sans-serif;font-size:0.9rem;
+  transition:var(--transition);
+  outline:none;
+}
+.form-control:focus{
+  border-color:var(--green-400);
+  box-shadow:0 0 0 3px var(--green-glow);
+  background:rgba(255,255,255,0.07);
+}
+.form-control.error{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,0.15)}
+.form-error{font-size:0.78rem;color:var(--red);margin-top:0.3rem}
+select.form-control option{background:var(--bg-secondary);color:var(--text-primary)}
+textarea.form-control{resize:vertical;min-height:80px}
+
+/* Progress Bar */
+.progress-bar-wrap{display:flex;gap:0.5rem;margin-bottom:2rem}
+.progress-step{
+  flex:1;height:4px;border-radius:2px;
+  background:var(--border);transition:background 0.3s ease;
+  position:relative;
+}
+.progress-step.done{background:linear-gradient(90deg,var(--green-500),var(--teal))}
+.progress-step.active{background:linear-gradient(90deg,var(--green-400),var(--teal));animation:pulse-bar 1.5s infinite}
+@keyframes pulse-bar{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* Modal */
+.modal-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(8px);
+  z-index:1000;
+  display:flex;align-items:center;justify-content:center;
+  padding:1rem;
+  opacity:0;visibility:hidden;
+  transition:var(--transition);
+}
+.modal-overlay.open{opacity:1;visibility:visible}
+.modal{
+  background:var(--bg-secondary);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+  padding:2rem;
+  width:100%;max-width:560px;max-height:90vh;
+  overflow-y:auto;
+  transform:translateY(20px);
+  transition:var(--transition);
+  position:relative;
+}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-xl{max-width:780px}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:1.5rem;padding-bottom:1rem;
+  border-bottom:1px solid var(--border);
+}
+.modal-header h2{font-family:'Cormorant Garamond',serif;font-size:1.6rem}
+.modal-close{
+  background:none;border:none;color:var(--text-secondary);
+  font-size:1.4rem;cursor:pointer;padding:0.2rem;
+  transition:var(--transition);
+  line-height:1;
+}
+.modal-close:hover{color:var(--text-primary)}
+
+/* Toast */
+#toast-container{
+  position:fixed;bottom:1.5rem;right:1.5rem;
+  z-index:9999;display:flex;flex-direction:column;gap:0.75rem;
+}
+.toast{
+  background:var(--bg-secondary);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-sm);
+  padding:1rem 1.25rem;
+  min-width:280px;max-width:360px;
+  display:flex;gap:0.75rem;align-items:flex-start;
+  animation:slideInRight 0.3s ease;
+  box-shadow:var(--shadow-card);
+}
+.toast-icon{font-size:1.2rem;flex-shrink:0}
+.toast-body{flex:1}
+.toast-title{font-weight:600;font-size:0.9rem;margin-bottom:0.2rem}
+.toast-msg{font-size:0.8rem;color:var(--text-secondary)}
+.toast.success{border-left:3px solid var(--green-400)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--blue)}
+.toast.warning{border-left:3px solid var(--amber)}
+@keyframes slideInRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+
+/* Skeleton */
+.skeleton{
+  background:linear-gradient(90deg,var(--bg-card) 25%,rgba(255,255,255,0.08) 50%,var(--bg-card) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s infinite;
+  border-radius:var(--radius-sm);
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ═══════════════════════════════════════════════════════════════════
+   USER INTERFACE
+═══════════════════════════════════════════════════════════════════ */
+#user-interface{display:none}
+#user-interface.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* User Nav */
+.user-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,13,20,0.9);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;
+  background:linear-gradient(135deg,var(--green-400),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-0.5px;
+}
+.nav-links{display:flex;align-items:center;gap:0.5rem}
+.nav-link{
+  padding:0.4rem 0.9rem;border-radius:50px;
+  font-size:0.875rem;font-weight:500;
+  color:var(--text-secondary);cursor:pointer;
+  transition:var(--transition);border:none;background:none;
+}
+.nav-link:hover,.nav-link.active{color:var(--text-primary);background:var(--glass)}
+.nav-switch-btn{
+  font-size:0.8rem;padding:0.35rem 0.9rem;
+}
+
+/* User Main Layout */
+.user-main{
+  display:grid;
+  grid-template-columns:380px 1fr;
+  flex:1;
+  height:calc(100vh - 64px);
+  overflow:hidden;
+}
+
+/* Sidebar */
+.sidebar{
+  background:var(--bg-secondary);
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.sidebar-header{padding:1.25rem 1.25rem 1rem}
+.search-bar{
+  display:flex;gap:0.5rem;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  border-radius:50px;padding:0.5rem 0.8rem;
+  margin-bottom:1rem;
+  transition:var(--transition);
+}
+.search-bar:focus-within{border-color:var(--green-400);box-shadow:0 0 0 3px var(--green-glow)}
+.search-bar input{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text-primary);font-family:'Outfit',sans-serif;font-size:0.9rem;
+}
+.search-bar input::placeholder{color:var(--text-muted)}
+.search-bar button{
+  background:linear-gradient(135deg,var(--green-500),var(--teal));
+  border:none;border-radius:50px;
+  padding:0.3rem 0.9rem;color:#fff;
+  font-size:0.8rem;font-weight:600;cursor:pointer;
+  transition:var(--transition);
+}
+.search-bar button:hover{opacity:0.9}
+
+.category-filters{
+  display:flex;gap:0.4rem;flex-wrap:wrap;
+  padding:0 1.25rem 1rem;
+}
+.filter-chip{
+  padding:0.3rem 0.8rem;border-radius:50px;
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--text-secondary);font-size:0.78rem;font-weight:500;
+  cursor:pointer;transition:var(--transition);
+}
+.filter-chip.active,.filter-chip:hover{
+  background:var(--green-glow);border-color:var(--border-green);
+  color:var(--green-400);
+}
+
+.facilities-list{flex:1;padding:0 1rem 1rem}
+.facility-count{
+  font-size:0.8rem;color:var(--text-muted);
+  padding:0 0.25rem 0.75rem;
+}
+.facility-card-list{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1rem;margin-bottom:0.75rem;
+  cursor:pointer;transition:var(--transition);
+}
+.facility-card-list:hover{
+  border-color:var(--border-green);
+  background:var(--bg-card-hover);
+  transform:translateX(3px);
+}
+.facility-card-list.selected{border-color:var(--green-400);background:var(--green-glow)}
+.fac-name{font-weight:600;font-size:0.95rem;margin-bottom:0.3rem}
+.fac-address{font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.5rem}
+.fac-meta{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap}
+.fac-distance{font-size:0.75rem;color:var(--teal);font-weight:600}
+.fac-rating{font-size:0.75rem;color:var(--amber)}
+.fac-cats{display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.5rem}
+.cat-tag{
+  padding:0.15rem 0.5rem;border-radius:4px;
+  background:rgba(74,222,128,0.1);
+  color:var(--green-400);font-size:0.7rem;font-weight:500;
+}
+
+/* Map */
+.map-container{position:relative}
+#user-map{width:100%;height:100%}
+.map-overlay{
+  position:absolute;top:1rem;right:1rem;
+  display:flex;flex-direction:column;gap:0.5rem;
+  z-index:10;
+}
+
+/* My Bookings Tab */
+#my-bookings-panel{
+  display:none;
+  flex:1;
+  overflow-y:auto;
+  padding:1.5rem;
+}
+#my-bookings-panel.active{display:block}
+
+.bookings-grid{display:flex;flex-direction:column;gap:1rem}
+.booking-item{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  transition:var(--transition);
+}
+.booking-item:hover{border-color:var(--glass-border)}
+.booking-item-header{
+  padding:1rem 1.25rem;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;
+}
+.booking-id{font-weight:700;font-size:0.9rem;font-family:'Outfit',monospace;color:var(--green-400)}
+.booking-item-body{
+  padding:0 1.25rem 1.25rem;
+  display:none;
+  border-top:1px solid var(--border);
+}
+.booking-item-body.open{display:block;padding-top:1rem}
+.booking-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem}
+.booking-detail{font-size:0.82rem}
+.booking-detail strong{color:var(--text-secondary);display:block;font-size:0.73rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.2rem;font-weight:600}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BOOKING MODAL STEPS
+═══════════════════════════════════════════════════════════════════ */
+.step-indicator{
+  display:flex;align-items:center;gap:0;margin-bottom:2rem;
+}
+.step-dot{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.8rem;font-weight:700;
+  background:var(--border);color:var(--text-muted);
+  transition:var(--transition);
+  flex-shrink:0;
+}
+.step-dot.done{background:var(--green-600);color:#fff}
+.step-dot.active{background:linear-gradient(135deg,var(--green-400),var(--teal));color:#fff;box-shadow:0 0 15px rgba(74,222,128,0.4)}
+.step-line{flex:1;height:2px;background:var(--border);transition:var(--transition)}
+.step-line.done{background:linear-gradient(90deg,var(--green-500),var(--teal))}
+.step-labels{display:flex;justify-content:space-between;margin-bottom:1.5rem;margin-top:-1.25rem}
+.step-label{font-size:0.7rem;color:var(--text-muted);text-align:center;width:32px;transition:var(--transition)}
+.step-label.active{color:var(--green-400)}
+
+.booking-step{display:none}
+.booking-step.active{display:block}
+
+/* Service toggle */
+.service-toggle{display:flex;gap:0;border:1px solid var(--border);border-radius:50px;overflow:hidden;margin-bottom:1rem}
+.service-opt{
+  flex:1;padding:0.6rem;text-align:center;
+  font-size:0.85rem;font-weight:500;cursor:pointer;
+  transition:var(--transition);color:var(--text-secondary);
+}
+.service-opt.selected{background:linear-gradient(135deg,var(--green-500),var(--teal));color:#fff}
+
+/* Time slots */
+.time-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:0.5rem}
+.time-slot{
+  padding:0.6rem;text-align:center;border-radius:var(--radius-sm);
+  border:1px solid var(--border);cursor:pointer;
+  font-size:0.8rem;color:var(--text-secondary);
+  transition:var(--transition);
+}
+.time-slot:hover{border-color:var(--border-green);color:var(--green-400)}
+.time-slot.selected{background:var(--green-glow);border-color:var(--green-400);color:var(--green-400);font-weight:600}
+
+/* Confirmation Card */
+.confirm-card{
+  background:linear-gradient(135deg,rgba(74,222,128,0.05),rgba(20,184,166,0.05));
+  border:1px solid var(--border-green);
+  border-radius:var(--radius);
+  padding:1.5rem;margin-bottom:1.25rem;
+}
+.confirm-booking-id{
+  font-family:'Outfit',monospace;font-size:1.3rem;font-weight:700;
+  color:var(--green-400);margin-bottom:0.25rem;
+}
+.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-top:1rem}
+.confirm-item{font-size:0.85rem}
+.confirm-item strong{color:var(--text-secondary);display:block;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.15rem}
+.carbon-badge{
+  text-align:center;padding:1rem;
+  background:rgba(74,222,128,0.08);
+  border-radius:var(--radius-sm);
+  margin-bottom:1rem;
+}
+.carbon-num{font-size:2rem;font-weight:700;color:var(--green-400);display:block}
+.carbon-label{font-size:0.8rem;color:var(--text-secondary)}
+#qr-container{display:flex;justify-content:center;margin:1rem 0}
+#qr-container canvas,#qr-container img{border-radius:8px}
+
+/* Photo upload */
+.photo-upload-area{
+  border:2px dashed var(--border);
+  border-radius:var(--radius-sm);
+  padding:1.5rem;text-align:center;
+  cursor:pointer;transition:var(--transition);
+}
+.photo-upload-area:hover{border-color:var(--border-green);background:var(--green-glow)}
+.photo-preview{max-width:100%;border-radius:var(--radius-sm);margin-top:0.5rem;max-height:160px;object-fit:cover}
+
+/* ═══════════════════════════════════════════════════════════════════
+   FACILITY OWNER DASHBOARD
+═══════════════════════════════════════════════════════════════════ */
+#owner-interface{display:none}
+#owner-interface.active{display:flex;flex-direction:column;min-height:100vh}
+
+/* Owner Nav */
+.owner-nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,13,20,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+}
+.owner-nav-left{display:flex;align-items:center;gap:1rem}
+.nav-facility-name{font-weight:600;font-size:0.95rem;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notif-btn{
+  position:relative;background:var(--glass);border:1px solid var(--border);
+  border-radius:50%;width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:var(--transition);color:var(--text-secondary);
+  font-size:1.1rem;
+}
+.notif-btn:hover{border-color:var(--border-green);color:var(--green-400)}
+.notif-badge{
+  position:absolute;top:-4px;right:-4px;
+  background:var(--red);color:#fff;
+  font-size:0.65rem;font-weight:700;
+  width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.toggle-accept{display:flex;align-items:center;gap:0.5rem;font-size:0.85rem}
+.toggle-switch{
+  position:relative;width:44px;height:24px;
+  background:var(--border);border-radius:50px;
+  cursor:pointer;transition:var(--transition);
+}
+.toggle-switch.on{background:var(--green-600)}
+.toggle-switch::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:18px;height:18px;background:#fff;border-radius:50%;
+  transition:var(--transition);
+}
+.toggle-switch.on::after{transform:translateX(20px)}
+
+/* Owner dashboard body */
+.owner-body{
+  display:grid;
+  grid-template-columns:220px 1fr;
+  flex:1;
+  min-height:calc(100vh - 64px);
+}
+.owner-sidebar{
+  background:var(--bg-secondary);
+  border-right:1px solid var(--border);
+  padding:1.5rem 0.75rem;
+  display:flex;flex-direction:column;gap:0.3rem;
+}
+.owner-nav-item{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.7rem 0.9rem;border-radius:var(--radius-sm);
+  cursor:pointer;transition:var(--transition);
+  color:var(--text-secondary);font-size:0.875rem;font-weight:500;
+  border:none;background:none;width:100%;text-align:left;
+}
+.owner-nav-item:hover{color:var(--text-primary);background:var(--glass)}
+.owner-nav-item.active{color:var(--green-400);background:var(--green-glow)}
+.owner-nav-item .icon{font-size:1.1rem;flex-shrink:0}
+.owner-content{overflow-y:auto;padding:2rem;flex:1}
+.owner-panel{display:none}
+.owner-panel.active{display:block}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1.25rem;
+  text-align:center;
+  transition:var(--transition);
+}
+.stat-card:hover{border-color:var(--glass-border);transform:translateY(-2px)}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.5rem;font-weight:700;
+  background:linear-gradient(135deg,var(--green-400),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;
+}
+.stat-label{font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem}
+
+/* Bookings Table */
+.filter-tabs{display:flex;gap:0.3rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.filter-tab{
+  padding:0.4rem 1rem;border-radius:50px;
+  font-size:0.82rem;font-weight:500;cursor:pointer;
+  border:1px solid var(--border);
+  background:none;color:var(--text-secondary);
+  transition:var(--transition);
+}
+.filter-tab:hover{border-color:var(--glass-border);color:var(--text-primary)}
+.filter-tab.active{
+  background:linear-gradient(135deg,var(--green-500),var(--teal));
+  border-color:transparent;color:#fff;
+}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:0.85rem}
+thead{background:var(--bg-secondary);position:sticky;top:0;z-index:1}
+th{padding:0.85rem 1rem;text-align:left;font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap}
+td{padding:0.85rem 1rem;border-top:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:var(--bg-card-hover)}
+.action-btns{display:flex;gap:0.4rem;flex-wrap:wrap}
+
+/* Charts */
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:1.5rem}
+.chart-card{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.5rem;
+}
+.chart-title{font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:1rem}
+.chart-wrap{position:relative;max-height:260px}
+
+/* Facility Profile Editor */
+.profile-section{margin-bottom:2rem}
+.profile-section-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.3rem;
+  margin-bottom:1rem;padding-bottom:0.5rem;
+  border-bottom:1px solid var(--border);
+}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0.4rem;margin-top:0.5rem}
+.day-checkbox{
+  padding:0.4rem;text-align:center;border-radius:var(--radius-sm);
+  border:1px solid var(--border);cursor:pointer;
+  font-size:0.75rem;color:var(--text-secondary);
+  transition:var(--transition);
+}
+.day-checkbox.selected{background:var(--green-glow);border-color:var(--border-green);color:var(--green-400)}
+.cat-checkboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:0.5rem;margin-top:0.5rem}
+.cat-checkbox{
+  display:flex;align-items:center;gap:0.5rem;
+  padding:0.5rem 0.75rem;border-radius:var(--radius-sm);
+  border:1px solid var(--border);cursor:pointer;
+  font-size:0.82rem;color:var(--text-secondary);
+  transition:var(--transition);
+}
+.cat-checkbox.selected{background:var(--green-glow);border-color:var(--border-green);color:var(--green-400)}
+.radius-slider{width:100%;accent-color:var(--green-500);margin:0.5rem 0}
+
+/* Onboarding */
+#onboarding{
+  display:none;
+  align-items:center;justify-content:center;
+  padding:2rem;min-height:100vh;
+  background:var(--bg-primary);
+}
+#onboarding.active{display:flex}
+.onboarding-card{
+  background:var(--bg-secondary);
+  border:1px solid var(--glass-border);
+  border-radius:var(--radius-lg);
+  padding:2.5rem;
+  width:100%;max-width:620px;
+}
+.onboarding-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;font-weight:700;text-align:center;margin-bottom:0.5rem;
+}
+.onboarding-sub{color:var(--text-secondary);text-align:center;margin-bottom:2rem;font-size:0.9rem}
+.reg-step{display:none}
+.reg-step.active{display:block}
+
+/* Map pin selector */
+#owner-reg-map{width:100%;height:240px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--border);margin-top:0.5rem}
+.map-pin-info{font-size:0.78rem;color:var(--text-secondary);margin-top:0.4rem;text-align:center}
+
+/* Certificate upload */
+.file-upload-area{
+  border:2px dashed var(--border);
+  border-radius:var(--radius-sm);
+  padding:2rem;text-align:center;cursor:pointer;
+  transition:var(--transition);
+}
+.file-upload-area:hover{border-color:var(--border-green);background:var(--green-glow)}
+.file-name{font-size:0.82rem;color:var(--green-400);margin-top:0.5rem;display:none}
+
+/* Pending verification animation */
+.verify-animation{text-align:center;padding:2rem}
+.checkmark-circle{
+  width:80px;height:80px;border-radius:50%;
+  background:var(--green-glow);border:2px solid var(--green-400);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2.5rem;margin:0 auto 1.5rem;
+  animation:scaleIn 0.5s ease;
+}
+@keyframes scaleIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* Cancel reason modal */
+.reason-btns{display:flex;flex-direction:column;gap:0.5rem;margin-bottom:1rem}
+.reason-btn{
+  padding:0.7rem 1rem;border-radius:var(--radius-sm);
+  border:1px solid var(--border);background:var(--glass);
+  color:var(--text-primary);font-family:'Outfit',sans-serif;
+  cursor:pointer;text-align:left;font-size:0.875rem;
+  transition:var(--transition);
+}
+.reason-btn:hover{border-color:var(--border-green);color:var(--green-400)}
+.reason-btn.selected{background:var(--green-glow);border-color:var(--green-400);color:var(--green-400)}
+
+/* Responsive */
+@media(max-width:900px){
+  .user-main{grid-template-columns:1fr;grid-template-rows:300px 1fr}
+  .sidebar{max-height:50vh}
+  .owner-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .owner-sidebar{flex-direction:row;padding:0.5rem;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .owner-nav-item{white-space:nowrap}
+  .confirm-grid,.booking-detail-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+  .role-cards{flex-direction:column;align-items:center}
+  .modal{padding:1.25rem}
+  .days-grid{grid-template-columns:repeat(4,1fr)}
+  .time-slots{grid-template-columns:1fr 1fr}
+  .booking-detail-grid{grid-template-columns:1fr}
+}
+
+/* Misc utils */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-1{gap:0.5rem}.gap-2{gap:1rem}
+.mt-1{margin-top:0.5rem}.mt-2{margin-top:1rem}.mt-3{margin-top:1.5rem}.mb-1{margin-bottom:0.5rem}.mb-2{margin-bottom:1rem}
+.text-sm{font-size:0.85rem}.text-muted{color:var(--text-secondary)}
+.text-center{text-align:center}.text-green{color:var(--green-400)}
+.w-full{width:100%}
+.hidden{display:none!important}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin-bottom:1rem}
+.divider{height:1px;background:var(--border);margin:1.5rem 0}
+.spinner{
+  display:inline-block;width:18px;height:18px;
+  border:2px solid rgba(255,255,255,0.2);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin 0.7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ROLE SELECTOR
+═══════════════════════════════════════════════════════════════════ -->
+<div id="role-selector">
+  <div class="role-logo">eLocate</div>
+  <p class="role-tagline">Smart E-Waste Facility Management & Booking Platform</p>
+  <div class="role-cards">
+    <div class="role-card" onclick="selectRole('user')">
+      <div class="role-card-icon">♻️</div>
+      <h3>I'm a User</h3>
+      <p>Find certified e-waste facilities, book pickups, and track your recycling journey.</p>
+    </div>
+    <div class="role-card" onclick="selectRole('owner')">
+      <div class="role-card-icon">🏭</div>
+      <h3>Facility Owner</h3>
+      <p>Register your facility, manage bookings, receive notifications, and track analytics.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     USER INTERFACE
+═══════════════════════════════════════════════════════════════════ -->
+<div id="user-interface">
+  <!-- Nav -->
+  <nav class="user-nav">
+    <div class="nav-logo">eLocate</div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="showUserTab('discover')">🗺 Discover</button>
+      <button class="nav-link" onclick="showUserTab('bookings')">📋 My Bookings</button>
+      <button class="btn btn-outline btn-sm nav-switch-btn" onclick="switchRole()">Switch Role</button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="user-main" id="discover-panel">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2 class="heading" style="font-size:1.3rem;margin-bottom:0.75rem">Find Facilities</h2>
+        <div class="search-bar">
+          <input type="text" id="search-input" placeholder="Search city or pincode..." onkeydown="if(event.key==='Enter')searchFacilities()"/>
+          <button onclick="searchFacilities()">Search</button>
+        </div>
+        <div id="location-btn-wrap">
+          <button class="btn btn-ghost btn-sm w-full" onclick="useMyLocation()">📍 Use My Location</button>
+        </div>
+      </div>
+      <div class="category-filters" id="category-filters">
+        <div class="filter-chip active" data-cat="all" onclick="filterCategory(this,'all')">All</div>
+        <div class="filter-chip" data-cat="mobiles" onclick="filterCategory(this,'mobiles')">📱 Mobiles</div>
+        <div class="filter-chip" data-cat="laptops" onclick="filterCategory(this,'laptops')">💻 Laptops</div>
+        <div class="filter-chip" data-cat="batteries" onclick="filterCategory(this,'batteries')">🔋 Batteries</div>
+        <div class="filter-chip" data-cat="tvs" onclick="filterCategory(this,'tvs')">📺 TVs</div>
+        <div class="filter-chip" data-cat="appliances" onclick="filterCategory(this,'appliances')">🏠 Appliances</div>
+      </div>
+      <div class="facilities-list">
+        <div class="facility-count" id="facility-count">Search for a location to find nearby facilities</div>
+        <div id="facilities-list-container">
+          <!-- Skeleton -->
+          <div id="facilities-skeleton" class="hidden">
+            <div class="skeleton" style="height:100px;margin-bottom:0.75rem"></div>
+            <div class="skeleton" style="height:100px;margin-bottom:0.75rem"></div>
+            <div class="skeleton" style="height:100px"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Map -->
+    <div class="map-container">
+      <div id="user-map"></div>
+    </div>
+  </div>
+
+  <!-- My Bookings Panel -->
+  <div id="my-bookings-panel" style="padding:1.5rem;overflow-y:auto;">
+    <h2 class="section-title">📋 My Bookings</h2>
+    <div id="bookings-grid" class="bookings-grid"></div>
+    <div id="no-bookings" class="text-center text-muted" style="padding:4rem;display:none">
+      <p style="font-size:3rem;margin-bottom:1rem">📭</p>
+      <p>No bookings yet. Discover a facility and book your first pickup!</p>
+      <button class="btn btn-primary mt-2" onclick="showUserTab('discover')">Find Facilities</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     BOOKING MODAL
+═══════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h2>Book E-Waste Recycling</h2>
+      <button class="modal-close" onclick="closeModal('booking-modal')">✕</button>
+    </div>
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="sdot-1">1</div>
+      <div class="step-line" id="sline-1"></div>
+      <div class="step-dot" id="sdot-2">2</div>
+      <div class="step-line" id="sline-2"></div>
+      <div class="step-dot" id="sdot-3">3</div>
+      <div class="step-line" id="sline-3"></div>
+      <div class="step-dot" id="sdot-4">4</div>
+    </div>
+    <div class="step-labels">
+      <span class="step-label active" id="slabel-1">Details</span>
+      <span class="step-label" id="slabel-2">Item</span>
+      <span class="step-label" id="slabel-3">Schedule</span>
+      <span class="step-label" id="slabel-4">Confirm</span>
+    </div>
+
+    <!-- Step 1: Personal -->
+    <div class="booking-step active" id="bstep-1">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" class="form-control" id="b-name" placeholder="John Doe"/>
+        <div class="form-error hidden" id="err-name">Please enter your full name</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input type="email" class="form-control" id="b-email" placeholder="you@example.com"/>
+        <div class="form-error hidden" id="err-email">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number *</label>
+        <input type="tel" class="form-control" id="b-phone" placeholder="+91 98765 43210"/>
+        <div class="form-error hidden" id="err-phone">Please enter a valid phone number</div>
+      </div>
+      <button class="btn btn-primary btn-lg w-full" onclick="nextStep(2)">Continue →</button>
+    </div>
+
+    <!-- Step 2: Item -->
+    <div class="booking-step" id="bstep-2">
+      <div class="form-group">
+        <label class="form-label">Item Category *</label>
+        <select class="form-control" id="b-category">
+          <option value="">Select category...</option>
+          <option value="Mobiles/Tablets">📱 Mobiles / Tablets</option>
+          <option value="Computers/Laptops">💻 Computers / Laptops</option>
+          <option value="Batteries">🔋 Batteries</option>
+          <option value="TV/Monitor">📺 TV / Monitor</option>
+          <option value="Home Appliance">🏠 Home Appliance</option>
+          <option value="Cables/Accessories">🔌 Cables / Accessories</option>
+          <option value="Printers">🖨 Printers</option>
+          <option value="Other">📦 Other</option>
+        </select>
+        <div class="form-error hidden" id="err-category">Please select a category</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Quantity (1–20) *</label>
+          <input type="number" class="form-control" id="b-qty" min="1" max="20" value="1"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Condition *</label>
+          <select class="form-control" id="b-condition">
+            <option value="Working">✅ Working</option>
+            <option value="Not Working">❌ Not Working</option>
+            <option value="Damaged">⚠️ Damaged</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-control" id="b-desc" placeholder="Brief description of the item(s)..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Photo (optional)</label>
+        <div class="photo-upload-area" onclick="document.getElementById('b-photo').click()">
+          <p>📷 Click to upload photo</p>
+          <input type="file" id="b-photo" accept="image/*" style="display:none" onchange="previewPhoto(event)"/>
+          <img id="photo-preview" class="photo-preview hidden" alt="Preview"/>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        <button class="btn btn-ghost w-full" onclick="prevStep(1)">← Back</button>
+        <button class="btn btn-primary w-full" onclick="nextStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Step 3: Schedule -->
+    <div class="booking-step" id="bstep-3">
+      <div class="form-group">
+        <label class="form-label">Service Type *</label>
+        <div class="service-toggle">
+          <div class="service-opt selected" id="svc-dropoff" onclick="selectService('dropoff')">🏭 Drop-Off at Facility</div>
+          <div class="service-opt" id="svc-pickup" onclick="selectService('pickup')">🚚 Home Pickup</div>
+        </div>
+      </div>
+
+      <div id="pickup-address-wrap" class="hidden">
+        <div class="form-group">
+          <label class="form-label">Pickup Address *</label>
+          <textarea class="form-control" id="b-pickup-addr" placeholder="Enter your full address for pickup..."></textarea>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Date *</label>
+          <input type="date" class="form-control" id="b-date"/>
+          <div class="form-error hidden" id="err-date">Please select a valid date</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time Slot *</label>
+          <div class="time-slots">
+            <div class="time-slot" data-slot="Morning (9–12)" onclick="selectSlot(this)">🌅 Morning<br><small>9AM–12PM</small></div>
+            <div class="time-slot" data-slot="Afternoon (12–3)" onclick="selectSlot(this)">☀️ Afternoon<br><small>12PM–3PM</small></div>
+            <div class="time-slot" data-slot="Evening (3–6)" onclick="selectSlot(this)">🌆 Evening<br><small>3PM–6PM</small></div>
+          </div>
+          <div class="form-error hidden" id="err-slot">Please select a time slot</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Special Instructions</label>
+        <textarea class="form-control" id="b-instructions" placeholder="Any special notes for the facility..."></textarea>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        <button class="btn btn-ghost w-full" onclick="prevStep(2)">← Back</button>
+        <button class="btn btn-primary w-full" onclick="nextStep(4)">Review →</button>
+      </div>
+    </div>
+
+    <!-- Step 4: Confirmation -->
+    <div class="booking-step" id="bstep-4">
+      <div class="carbon-badge">
+        <span class="carbon-num" id="confirm-carbon">—</span>
+        <span class="carbon-label">kg CO₂ estimated to be saved ♻️</span>
+      </div>
+
+      <div class="confirm-card">
+        <div class="confirm-booking-id" id="confirm-bid">ELO-————-————</div>
+        <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem">Booking ID — keep this safe</div>
+        <div class="confirm-grid">
+          <div class="confirm-item"><strong>Facility</strong><span id="confirm-facility">—</span></div>
+          <div class="confirm-item"><strong>Service</strong><span id="confirm-service">—</span></div>
+          <div class="confirm-item"><strong>Item</strong><span id="confirm-item">—</span></div>
+          <div class="confirm-item"><strong>Quantity</strong><span id="confirm-qty">—</span></div>
+          <div class="confirm-item"><strong>Date</strong><span id="confirm-date">—</span></div>
+          <div class="confirm-item"><strong>Time</strong><span id="confirm-time">—</span></div>
+          <div class="confirm-item"><strong>Name</strong><span id="confirm-name">—</span></div>
+          <div class="confirm-item"><strong>Email</strong><span id="confirm-email">—</span></div>
+        </div>
+      </div>
+
+      <div id="qr-container"></div>
+
+      <div style="display:flex;gap:0.75rem">
+        <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+        <button class="btn btn-primary btn-lg" style="flex:1" id="confirm-btn" onclick="confirmBooking()">
+          ✅ Confirm Booking
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     CANCEL BOOKING MODAL
+═══════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="cancel-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Cancel Booking</h2>
+      <button class="modal-close" onclick="closeModal('cancel-modal')">✕</button>
+    </div>
+    <p class="text-sm text-muted mb-2">Are you sure you want to cancel booking <strong id="cancel-bid-display">—</strong>?</p>
+    <p class="text-sm" style="margin-bottom:1rem">This action cannot be undone.</p>
+    <div style="display:flex;gap:0.75rem">
+      <button class="btn btn-ghost w-full" onclick="closeModal('cancel-modal')">Keep Booking</button>
+      <button class="btn btn-danger w-full" id="confirm-cancel-btn" onclick="confirmCancelBooking()">Yes, Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     OWNER ONBOARDING
+═══════════════════════════════════════════════════════════════════ -->
+<div id="onboarding">
+  <div class="onboarding-card">
+    <div class="role-logo" style="font-size:2.5rem;text-align:center;display:block;margin-bottom:0.25rem">eLocate</div>
+    <h1 class="onboarding-title">Facility Owner Registration</h1>
+    <p class="onboarding-sub">Join the network of certified e-waste recyclers</p>
+
+    <!-- Step Progress -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="rdot-1">1</div>
+      <div class="step-line" id="rline-1"></div>
+      <div class="step-dot" id="rdot-2">2</div>
+      <div class="step-line" id="rline-2"></div>
+      <div class="step-dot" id="rdot-3">3</div>
+    </div>
+
+    <!-- Reg Step 1: Business Info -->
+    <div class="reg-step active" id="rstep-1">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:1rem">Business Information</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Company Name *</label>
+          <input type="text" class="form-control" id="r-company" placeholder="EcoRecycle Pvt Ltd"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Owner Name *</label>
+          <input type="text" class="form-control" id="r-owner" placeholder="Ramesh Kumar"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Email *</label>
+          <input type="email" class="form-control" id="r-email" placeholder="info@facility.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone *</label>
+          <input type="tel" class="form-control" id="r-phone" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">License Number *</label>
+          <input type="text" class="form-control" id="r-license" placeholder="MH-EW-2024-001"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Type *</label>
+          <select class="form-control" id="r-btype">
+            <option value="Authorized Recycler">Authorized Recycler</option>
+            <option value="Collection Center">Collection Center</option>
+            <option value="NGO">NGO</option>
+            <option value="Corporate">Corporate</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" class="form-control" id="r-pass" placeholder="Min 8 characters"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" class="form-control" id="r-pass2" placeholder="Repeat password"/>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-lg w-full" onclick="regNextStep(2)">Continue →</button>
+      <p class="text-sm text-muted text-center mt-1">Already registered? <a href="#" onclick="ownerLogin()" style="color:var(--green-400)">Sign In</a></p>
+    </div>
+
+    <!-- Reg Step 2: Facility Details -->
+    <div class="reg-step" id="rstep-2">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:1rem">Facility Details</h3>
+      <div class="form-group">
+        <label class="form-label">Full Address *</label>
+        <input type="text" class="form-control" id="r-address" placeholder="123 Green Street, Industrial Area"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem">
+        <div class="form-group">
+          <label class="form-label">City *</label>
+          <input type="text" class="form-control" id="r-city" placeholder="Chennai"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">State *</label>
+          <input type="text" class="form-control" id="r-state" placeholder="Tamil Nadu"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pincode *</label>
+          <input type="text" class="form-control" id="r-pin" placeholder="600001"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📍 Pin Your Location on Map</label>
+        <div id="owner-reg-map"></div>
+        <p class="map-pin-info" id="reg-map-coords">Click on the map to pin your facility location</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Accepted Categories *</label>
+        <div class="cat-checkboxes" id="r-cats">
+          <div class="cat-checkbox" data-cat="Mobiles" onclick="toggleCat(this)">📱 Mobiles</div>
+          <div class="cat-checkbox" data-cat="Laptops" onclick="toggleCat(this)">💻 Laptops</div>
+          <div class="cat-checkbox" data-cat="Batteries" onclick="toggleCat(this)">🔋 Batteries</div>
+          <div class="cat-checkbox" data-cat="TVs" onclick="toggleCat(this)">📺 TVs</div>
+          <div class="cat-checkbox" data-cat="Appliances" onclick="toggleCat(this)">🏠 Appliances</div>
+          <div class="cat-checkbox" data-cat="Cables" onclick="toggleCat(this)">🔌 Cables</div>
+          <div class="cat-checkbox" data-cat="Printers" onclick="toggleCat(this)">🖨 Printers</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Services Offered *</label>
+        <div style="display:flex;gap:0.75rem;margin-top:0.5rem">
+          <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem">
+            <input type="checkbox" id="svc-dropoff-chk" style="accent-color:var(--green-500)"/> Drop-Off
+          </label>
+          <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;font-size:0.9rem">
+            <input type="checkbox" id="svc-pickup-chk" onchange="togglePickupRadius()" style="accent-color:var(--green-500)"/> Home Pickup
+          </label>
+        </div>
+      </div>
+      <div class="form-group hidden" id="radius-wrap">
+        <label class="form-label">Pickup Radius: <span id="radius-val">10</span> km</label>
+        <input type="range" class="radius-slider" min="1" max="50" value="10" oninput="document.getElementById('radius-val').textContent=this.value"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Operating Days</label>
+        <div class="days-grid" id="days-grid">
+          <div class="day-checkbox" data-day="Mon" onclick="toggleDay(this)">Mon</div>
+          <div class="day-checkbox" data-day="Tue" onclick="toggleDay(this)">Tue</div>
+          <div class="day-checkbox" data-day="Wed" onclick="toggleDay(this)">Wed</div>
+          <div class="day-checkbox" data-day="Thu" onclick="toggleDay(this)">Thu</div>
+          <div class="day-checkbox" data-day="Fri" onclick="toggleDay(this)">Fri</div>
+          <div class="day-checkbox" data-day="Sat" onclick="toggleDay(this)">Sat</div>
+          <div class="day-checkbox" data-day="Sun" onclick="toggleDay(this)">Sun</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="form-group">
+          <label class="form-label">Opening Hour</label>
+          <input type="time" class="form-control" id="r-open" value="09:00"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Closing Hour</label>
+          <input type="time" class="form-control" id="r-close" value="18:00"/>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        <button class="btn btn-ghost w-full" onclick="regPrevStep(1)">← Back</button>
+        <button class="btn btn-primary w-full" onclick="regNextStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <!-- Reg Step 3: Verification -->
+    <div class="reg-step" id="rstep-3">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:1rem">Verification & Documents</h3>
+      <div class="form-group">
+        <label class="form-label">Authorization Certificate *</label>
+        <div class="file-upload-area" onclick="document.getElementById('r-cert').click()">
+          <p>📄 Click to upload PDF or Image</p>
+          <input type="file" id="r-cert" accept=".pdf,image/*" style="display:none" onchange="handleCertUpload(event)"/>
+          <p class="file-name" id="cert-name"></p>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Facility Logo</label>
+        <div class="file-upload-area" onclick="document.getElementById('r-logo').click()">
+          <p>🖼 Click to upload logo</p>
+          <input type="file" id="r-logo" accept="image/*" style="display:none" onchange="handleLogoUpload(event)"/>
+          <p class="file-name" id="logo-name"></p>
+          <img id="logo-preview" class="photo-preview hidden" alt="Logo preview" style="width:80px;height:80px;object-fit:contain;border-radius:50%"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Short Description (max 300 chars)</label>
+        <textarea class="form-control" id="r-desc" maxlength="300" placeholder="Tell users about your facility, certifications, and eco-commitment..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">GST / Business ID (optional)</label>
+        <input type="text" class="form-control" id="r-gst" placeholder="22AAAAA0000A1Z5"/>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        <button class="btn btn-ghost w-full" onclick="regPrevStep(2)">← Back</button>
+        <button class="btn btn-primary btn-lg w-full" id="submit-reg-btn" onclick="submitRegistration()">
+          Submit Registration
+        </button>
+      </div>
+    </div>
+
+    <!-- Verification Pending State -->
+    <div class="reg-step" id="rstep-done">
+      <div class="verify-animation">
+        <div class="checkmark-circle">✅</div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.6rem;margin-bottom:0.5rem">Registration Submitted!</h3>
+        <p class="text-muted text-sm" style="margin-bottom:1.5rem">Your facility is pending verification. Our team will review your documents and approve within 24–48 hours.</p>
+        <div class="badge badge-amber" style="font-size:0.9rem;padding:0.5rem 1rem">⏳ Pending Verification</div>
+        <br><br>
+        <button class="btn btn-primary btn-lg" onclick="goToDashboard()">Go to Dashboard →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     OWNER LOGIN MODAL
+═══════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="owner-login-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Facility Owner Sign In</h2>
+      <button class="modal-close" onclick="closeModal('owner-login-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Business Email</label>
+      <input type="email" class="form-control" id="login-email" placeholder="info@facility.com"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-control" id="login-pass" placeholder="Your password"/>
+    </div>
+    <button class="btn btn-primary w-full btn-lg" onclick="doOwnerLogin()">Sign In</button>
+    <p class="text-sm text-muted text-center mt-1">No account? <a href="#" onclick="closeModal('owner-login-modal')" style="color:var(--green-400)">Register above</a></p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     OWNER DASHBOARD
+═══════════════════════════════════════════════════════════════════ -->
+<div id="owner-interface">
+  <!-- Nav -->
+  <nav class="owner-nav">
+    <div class="owner-nav-left">
+      <div class="nav-logo" style="font-size:1.5rem">eLocate</div>
+      <div>
+        <div class="nav-facility-name" id="nav-facility-name">My Facility</div>
+        <div id="nav-verified-badge" class="badge badge-amber" style="font-size:0.65rem">⏳ Pending</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <div class="toggle-accept">
+        <span style="font-size:0.82rem;color:var(--text-secondary)">Accept Bookings</span>
+        <div class="toggle-switch on" id="accept-toggle" onclick="toggleAccept()"></div>
+      </div>
+      <div class="notif-btn" onclick="showNotifications()">
+        🔔
+        <span class="notif-badge hidden" id="notif-count">0</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="switchRole()">Switch Role</button>
+    </div>
+  </nav>
+
+  <!-- Body -->
+  <div class="owner-body">
+    <!-- Sidebar Nav -->
+    <aside class="owner-sidebar">
+      <button class="owner-nav-item active" data-panel="dashboard" onclick="showOwnerPanel('dashboard',this)">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="owner-nav-item" data-panel="bookings" onclick="showOwnerPanel('bookings',this)">
+        <span class="icon">📋</span> Bookings
+      </button>
+      <button class="owner-nav-item" data-panel="analytics" onclick="showOwnerPanel('analytics',this)">
+        <span class="icon">📈</span> Analytics
+      </button>
+      <button class="owner-nav-item" data-panel="profile" onclick="showOwnerPanel('profile',this)">
+        <span class="icon">⚙️</span> Profile
+      </button>
+      <div style="flex:1"></div>
+      <button class="owner-nav-item" onclick="ownerLogout()">
+        <span class="icon">🚪</span> Logout
+      </button>
+    </aside>
+
+    <!-- Content -->
+    <main class="owner-content">
+
+      <!-- Dashboard Panel -->
+      <div class="owner-panel active" id="panel-dashboard">
+        <h2 class="section-title" id="dash-greeting">Good Evening, Owner 👋</h2>
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card"><span class="stat-num" id="stat-total">0</span><div class="stat-label">Total Bookings</div></div>
+          <div class="stat-card"><span class="stat-num" id="stat-pending">0</span><div class="stat-label">Pending</div></div>
+          <div class="stat-card"><span class="stat-num" id="stat-confirmed">0</span><div class="stat-label">Confirmed</div></div>
+          <div class="stat-card"><span class="stat-num" id="stat-completed">0</span><div class="stat-label">Completed</div></div>
+          <div class="stat-card"><span class="stat-num" id="stat-weight">0</span><div class="stat-label">kg Recycled</div></div>
+          <div class="stat-card"><span class="stat-num" id="stat-carbon">0</span><div class="stat-label">kg CO₂ Saved</div></div>
+        </div>
+
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;margin-bottom:1rem">Recent Booking Requests</h3>
+        <div id="recent-bookings-list"></div>
+      </div>
+
+      <!-- Bookings Panel -->
+      <div class="owner-panel" id="panel-bookings">
+        <h2 class="section-title">Booking Requests</h2>
+        <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap">
+          <div class="filter-tabs" id="owner-filter-tabs">
+            <button class="filter-tab active" data-filter="all" onclick="filterOwnerBookings('all',this)">All</button>
+            <button class="filter-tab" data-filter="Pending" onclick="filterOwnerBookings('Pending',this)">Pending</button>
+            <button class="filter-tab" data-filter="Confirmed" onclick="filterOwnerBookings('Confirmed',this)">Confirmed</button>
+            <button class="filter-tab" data-filter="Completed" onclick="filterOwnerBookings('Completed',this)">Completed</button>
+            <button class="filter-tab" data-filter="Cancelled" onclick="filterOwnerBookings('Cancelled',this)">Cancelled</button>
+          </div>
+          <input type="text" class="form-control" style="max-width:220px" placeholder="🔍 Search booking ID or name..." oninput="searchOwnerBookings(this.value)"/>
+        </div>
+        <div class="table-wrap">
+          <table id="bookings-table">
+            <thead>
+              <tr>
+                <th>Booking ID</th>
+                <th>User</th>
+                <th>Category</th>
+                <th>Qty</th>
+                <th>Service</th>
+                <th>Date / Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Panel -->
+      <div class="owner-panel" id="panel-analytics">
+        <h2 class="section-title">Analytics</h2>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Bookings per Week</div>
+            <div class="chart-wrap"><canvas id="chart-weekly"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Category Breakdown</div>
+            <div class="chart-wrap"><canvas id="chart-category"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Service Type Ratio</div>
+            <div class="chart-wrap"><canvas id="chart-service"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Panel -->
+      <div class="owner-panel" id="panel-profile">
+        <h2 class="section-title">Facility Profile</h2>
+        <div style="display:flex;gap:1rem;margin-bottom:1.5rem">
+          <button class="btn btn-primary" onclick="saveProfile()">💾 Save Changes</button>
+          <button class="btn btn-ghost" onclick="toggleFacilityActive()">
+            <span id="active-toggle-text">🔴 Deactivate Listing</span>
+          </button>
+          <button class="btn btn-outline" onclick="showPublicPreview()">👁 Public Preview</button>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">Business Information</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group"><label class="form-label">Company Name</label><input type="text" class="form-control" id="p-company"/></div>
+            <div class="form-group"><label class="form-label">Owner Name</label><input type="text" class="form-control" id="p-owner"/></div>
+            <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" id="p-email"/></div>
+            <div class="form-group"><label class="form-label">Phone</label><input type="tel" class="form-control" id="p-phone"/></div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">Facility Details</div>
+          <div class="form-group"><label class="form-label">Address</label><input type="text" class="form-control" id="p-address"/></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+            <div class="form-group"><label class="form-label">City</label><input type="text" class="form-control" id="p-city"/></div>
+            <div class="form-group"><label class="form-label">State</label><input type="text" class="form-control" id="p-state"/></div>
+            <div class="form-group"><label class="form-label">Pincode</label><input type="text" class="form-control" id="p-pin"/></div>
+          </div>
+          <div class="form-group"><label class="form-label">Description</label><textarea class="form-control" id="p-desc" maxlength="300"></textarea></div>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-section-title">Operating Hours</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="form-group"><label class="form-label">Opening</label><input type="time" class="form-control" id="p-open"/></div>
+            <div class="form-group"><label class="form-label">Closing</label><input type="time" class="form-control" id="p-close"/></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     OWNER ACTION MODALS
+═══════════════════════════════════════════════════════════════════ -->
+<!-- Reschedule -->
+<div class="modal-overlay" id="reschedule-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Reschedule Booking</h2>
+      <button class="modal-close" onclick="closeModal('reschedule-modal')">✕</button>
+    </div>
+    <p class="text-sm text-muted mb-2">Booking: <strong id="reschedule-bid">—</strong></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div class="form-group">
+        <label class="form-label">New Date</label>
+        <input type="date" class="form-control" id="reschedule-date"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">New Time Slot</label>
+        <select class="form-control" id="reschedule-slot">
+          <option value="Morning (9–12)">Morning (9–12)</option>
+          <option value="Afternoon (12–3)">Afternoon (12–3)</option>
+          <option value="Evening (3–6)">Evening (3–6)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.75rem">
+      <button class="btn btn-ghost w-full" onclick="closeModal('reschedule-modal')">Cancel</button>
+      <button class="btn btn-primary w-full" onclick="confirmReschedule()">Reschedule & Notify</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel with Reason -->
+<div class="modal-overlay" id="owner-cancel-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Cancel Booking</h2>
+      <button class="modal-close" onclick="closeModal('owner-cancel-modal')">✕</button>
+    </div>
+    <p class="text-sm text-muted mb-2">Select a reason for cancellation:</p>
+    <div class="reason-btns" id="reason-btns">
+      <button class="reason-btn" onclick="selectReason(this,'Facility unavailable on selected date')">Facility unavailable on selected date</button>
+      <button class="reason-btn" onclick="selectReason(this,'Item category not accepted')">Item category not accepted</button>
+      <button class="reason-btn" onclick="selectReason(this,'Pickup area out of range')">Pickup area out of range</button>
+      <button class="reason-btn" onclick="selectReason(this,'Other')">Other reason</button>
+    </div>
+    <div class="form-group hidden" id="other-reason-wrap">
+      <label class="form-label">Please specify</label>
+      <textarea class="form-control" id="other-reason" placeholder="Enter reason..."></textarea>
+    </div>
+    <div style="display:flex;gap:0.75rem">
+      <button class="btn btn-ghost w-full" onclick="closeModal('owner-cancel-modal')">Go Back</button>
+      <button class="btn btn-danger w-full" onclick="confirmOwnerCancel()">Cancel & Notify User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Public Preview Modal -->
+<div class="modal-overlay" id="preview-modal">
+  <div class="modal modal-xl">
+    <div class="modal-header">
+      <h2>Public Listing Preview</h2>
+      <button class="modal-close" onclick="closeModal('preview-modal')">✕</button>
+    </div>
+    <div id="preview-content"></div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════════ -->
+<script>
+/* ════════════════════════════════════════════════
+   CONFIG — Replace with your EmailJS credentials
+════════════════════════════════════════════════ */
+const CONFIG = {
+  EMAILJS_PUBLIC_KEY: 'YOUR_PUBLIC_KEY',        // From EmailJS Account → API Keys
+  EMAILJS_SERVICE_ID: 'YOUR_SERVICE_ID',         // From EmailJS Email Services
+  USER_TEMPLATE_ID:   'YOUR_USER_TEMPLATE_ID',   // Template for user confirmation
+  OWNER_TEMPLATE_ID:  'YOUR_OWNER_TEMPLATE_ID',  // Template for owner notification
+  STATUS_TEMPLATE_ID: 'YOUR_STATUS_TEMPLATE_ID', // Template for status update emails
+};
+
+/* ════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════ */
+let currentRole = null;
+let userMap = null;
+let ownerRegMap = null;
+let regMapMarker = null;
+let regLatLng = null;
+let allFacilities = [];
+let activeCategory = 'all';
+let currentFacility = null;
+let bookingStep = 1;
+let selectedService = 'dropoff';
+let selectedSlot = null;
+let pendingBookingId = null;
+let ownerCurrentFilter = 'all';
+let ownerFilterText = '';
+let selectedCancelReason = '';
+let currentActionBid = null;
+let charts = {};
+let ownerData = null;
+let facilityActive = true;
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+(function init(){
+  // Init EmailJS
+  if(CONFIG.EMAILJS_PUBLIC_KEY !== 'YOUR_PUBLIC_KEY'){
+    emailjs.init(CONFIG.EMAILJS_PUBLIC_KEY);
+  }
+  // Set min date for booking
+  const today = new Date().toISOString().split('T')[0];
+  const dateInput = document.getElementById('b-date');
+  if(dateInput) dateInput.min = today;
+  const rsDate = document.getElementById('reschedule-date');
+  if(rsDate) rsDate.min = today;
+})();
+
+/* ════════════════════════════════════════════════
+   ROLE MANAGEMENT
+════════════════════════════════════════════════ */
+function selectRole(role){
+  currentRole = role;
+  document.getElementById('role-selector').classList.add('hidden');
+  if(role === 'user'){
+    document.getElementById('user-interface').classList.add('active');
+    initUserMap();
+  } else {
+    initOwner();
+  }
+}
+
+function switchRole(){
+  currentRole = null;
+  document.getElementById('user-interface').classList.remove('active');
+  document.getElementById('owner-interface').classList.remove('active');
+  document.getElementById('onboarding').classList.remove('active');
+  document.getElementById('role-selector').classList.remove('hidden');
+}
+
+/* ════════════════════════════════════════════════
+   USER INTERFACE
+════════════════════════════════════════════════ */
+function showUserTab(tab){
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  event && event.target && event.target.classList.add('active');
+
+  const discoverPanel = document.getElementById('discover-panel');
+  const bookingsPanel = document.getElementById('my-bookings-panel');
+
+  if(tab === 'discover'){
+    discoverPanel.style.display = '';
+    bookingsPanel.classList.remove('active');
+    document.querySelectorAll('.nav-link')[0].classList.add('active');
+  } else {
+    discoverPanel.style.display = 'none';
+    bookingsPanel.classList.add('active');
+    loadMyBookings();
+    document.querySelectorAll('.nav-link')[1].classList.add('active');
+  }
+}
+
+function initUserMap(){
+  if(userMap) return;
+  userMap = L.map('user-map').setView([20.5937, 78.9629], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    attribution:'© OpenStreetMap contributors',
+    maxZoom:19
+  }).addTo(userMap);
+  setTimeout(()=>userMap.invalidateSize(),100);
+}
+
+async function searchFacilities(){
+  const query = document.getElementById('search-input').value.trim();
+  if(!query){showToast('Please enter a city or pincode','warning');return;}
+  showSkeleton(true);
+  document.getElementById('facility-count').textContent = 'Searching...';
+  try{
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&countrycodes=in`);
+    const data = await r.json();
+    if(!data.length){showToast('Location not found. Try another search.','error');showSkeleton(false);return;}
+    const {lat,lon,display_name} = data[0];
+    userMap.setView([lat,lon],13);
+    fetchNearbyFacilities(lat,lon);
+  } catch(e){
+    showToast('Error searching location. Please try again.','error');
+    showSkeleton(false);
+    generateDemoFacilities();
+  }
+}
+
+function useMyLocation(){
+  if(!navigator.geolocation){showToast('Geolocation not supported','error');return;}
+  showSkeleton(true);
+  document.getElementById('facility-count').textContent = 'Getting your location...';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const {latitude:lat,longitude:lon} = pos.coords;
+      userMap.setView([lat,lon],13);
+      L.marker([lat,lon],{
+        icon:L.divIcon({className:'',html:'<div style="width:16px;height:16px;background:#3b82f6;border:3px solid #fff;border-radius:50%;box-shadow:0 0 10px rgba(59,130,246,0.5)"></div>',iconSize:[16,16],iconAnchor:[8,8]})
+      }).addTo(userMap).bindPopup('<b>You are here</b>').openPopup();
+      fetchNearbyFacilities(lat,lon);
+    },
+    err=>{showToast('Could not get location: '+err.message,'error');showSkeleton(false);generateDemoFacilities();}
+  );
+}
+
+async function fetchNearbyFacilities(lat,lon){
+  showSkeleton(true);
+  // Try Overpass API for recycling centers
+  const overpassQuery = `[out:json][timeout:15];(node["amenity"="recycling"](around:15000,${lat},${lon});way["amenity"="recycling"](around:15000,${lat},${lon}););out body;`;
+  try{
+    const r = await fetch('https://overpass-api.de/api/interpreter',{
+      method:'POST',body:'data='+encodeURIComponent(overpassQuery)
+    });
+    const data = await r.json();
+    let facilities = [];
+    if(data.elements && data.elements.length > 0){
+      facilities = data.elements.slice(0,8).map((el,i)=>{
+        const elLat = el.lat || (el.center && el.center.lat) || lat + (Math.random()-0.5)*0.05;
+        const elLon = el.lon || (el.center && el.center.lon) || lon + (Math.random()-0.5)*0.05;
+        return createFacilityObj(el.tags || {}, elLat, elLon, lat, lon, i);
+      });
+    }
+    // Always supplement with demo facilities to ensure full UI
+    if(facilities.length < 4){
+      const demo = generateDemoFacilitiesAt(lat, lon);
+      facilities = [...facilities, ...demo].slice(0,8);
+    }
+    allFacilities = facilities;
+    displayFacilities(facilities);
+    addMapMarkers(facilities);
+  } catch(e){
+    // Fall back to demo
+    allFacilities = generateDemoFacilitiesAt(lat, lon);
+    displayFacilities(allFacilities);
+    addMapMarkers(allFacilities);
+  }
+  showSkeleton(false);
+}
+
+function createFacilityObj(tags, lat, lon, userLat, userLon, idx){
+  const cats = ['Mobiles','Laptops','Batteries','TVs','Appliances','Cables'];
+  const rand = n=>Math.floor(Math.random()*n);
+  const dist = calcDistance(userLat,userLon,lat,lon);
+  return {
+    id:'fac-'+(Date.now()+idx),
+    name: tags.name || tags['operator'] || `Recycling Center ${idx+1}`,
+    address: tags['addr:full'] || tags['addr:street'] || `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+    city: tags['addr:city'] || '',
+    lat, lon,
+    distance: dist.toFixed(1),
+    rating: (3.5 + Math.random()*1.5).toFixed(1),
+    cats: cats.sort(()=>Math.random()-0.5).slice(0,3+rand(3)),
+    services: Math.random()>0.5 ? 'Both' : (Math.random()>0.5?'Drop-Off':'Pickup'),
+    hours: '09:00 – 18:00',
+    email: tags['email'] || 'facility@elocate.in',
+    phone: tags['phone'] || '+91 98765 43210',
+    active: true,
+    verified: true,
+    pickupRadius: 10,
+  };
+}
+
+function generateDemoFacilitiesAt(lat, lon){
+  const names = [
+    'GreenTech Recyclers','EcoDisposal Hub','CitiWaste Solutions','TechReclaim India',
+    'EarthFirst E-Waste','ClearBin Centers','SmartRecycle Co','PlanetSafe Disposal'
+  ];
+  return names.slice(0,6).map((name,i)=>{
+    const dlat = lat + (Math.random()-0.5)*0.08;
+    const dlon = lon + (Math.random()-0.5)*0.08;
+    return createFacilityObj({name}, dlat, dlon, lat, lon, i);
+  });
+}
+
+function generateDemoFacilities(){
+  allFacilities = generateDemoFacilitiesAt(13.0827,80.2707);
+  displayFacilities(allFacilities);
+  addMapMarkers(allFacilities);
+  showSkeleton(false);
+}
+
+function calcDistance(lat1,lon1,lat2,lon2){
+  const R=6371;
+  const dLat=(lat2-lat1)*Math.PI/180;
+  const dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function showSkeleton(show){
+  document.getElementById('facilities-skeleton').classList.toggle('hidden',!show);
+}
+
+function displayFacilities(facilities){
+  const filtered = activeCategory==='all' ? facilities : facilities.filter(f=>f.cats.some(c=>c.toLowerCase()===activeCategory));
+  const container = document.getElementById('facilities-list-container');
+  document.getElementById('facility-count').textContent = `${filtered.length} facilities found`;
+  if(!filtered.length){
+    container.innerHTML='<p class="text-muted text-sm text-center" style="padding:2rem">No facilities found for this category in this area.</p>';
+    return;
+  }
+  container.innerHTML = filtered.map(f=>`
+    <div class="facility-card-list" id="fcard-${f.id}" onclick="selectFacility('${f.id}')">
+      <div class="fac-name">${f.name}</div>
+      <div class="fac-address">${f.address}${f.city?' — '+f.city:''}</div>
+      <div class="fac-meta">
+        <span class="fac-distance">📍 ${f.distance} km away</span>
+        <span class="fac-rating">⭐ ${f.rating}</span>
+        <span class="text-muted text-sm">🕐 ${f.hours}</span>
+      </div>
+      <div class="fac-cats">${f.cats.map(c=>`<span class="cat-tag">${c}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function filterCategory(el, cat){
+  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  activeCategory = cat;
+  displayFacilities(allFacilities);
+}
+
+function addMapMarkers(facilities){
+  if(!userMap) return;
+  // Clear old markers
+  userMap.eachLayer(l=>{if(l instanceof L.Marker && l._elocateMarker) userMap.removeLayer(l)});
+  facilities.forEach(f=>{
+    const icon = L.divIcon({
+      className:'',
+      html:`<div style="width:34px;height:34px;background:linear-gradient(135deg,#22c55e,#14b8a6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:3px solid rgba(255,255,255,0.3);box-shadow:0 4px 15px rgba(34,197,94,0.4);cursor:pointer;">♻️</div>`,
+      iconSize:[34,34],iconAnchor:[17,17]
+    });
+    const m = L.marker([f.lat,f.lon],{icon}).addTo(userMap);
+    m._elocateMarker = true;
+    m.bindPopup(`
+      <div style="font-family:'Outfit',sans-serif;min-width:200px">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:0.25rem">${f.name}</div>
+        <div style="font-size:0.78rem;color:#64748b;margin-bottom:0.5rem">${f.address}</div>
+        <div style="font-size:0.78rem;margin-bottom:0.5rem">⭐ ${f.rating} &nbsp; 📍 ${f.distance} km &nbsp; 🕐 ${f.hours}</div>
+        <div style="font-size:0.75rem;margin-bottom:0.75rem">${f.cats.map(c=>`<span style="background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:4px;margin-right:3px;">${c}</span>`).join('')}</div>
+        <button onclick="openBookingModal('${f.id}')" style="background:linear-gradient(135deg,#22c55e,#14b8a6);color:#fff;border:none;padding:0.4rem 0.9rem;border-radius:20px;font-size:0.8rem;font-weight:600;cursor:pointer;width:100%">📅 Book Now</button>
+      </div>
+    `);
+    m.on('click',()=>highlightFacilityCard(f.id));
+  });
+}
+
+function selectFacility(id){
+  const f = allFacilities.find(f=>f.id===id);
+  if(!f) return;
+  document.querySelectorAll('.facility-card-list').forEach(c=>c.classList.remove('selected'));
+  const card = document.getElementById('fcard-'+id);
+  if(card) card.classList.add('selected');
+  userMap.setView([f.lat,f.lon],15);
+}
+
+function highlightFacilityCard(id){
+  document.querySelectorAll('.facility-card-list').forEach(c=>c.classList.remove('selected'));
+  const card = document.getElementById('fcard-'+id);
+  if(card){card.classList.add('selected');card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+
+/* ════════════════════════════════════════════════
+   BOOKING MODAL
+════════════════════════════════════════════════ */
+function openBookingModal(facId){
+  currentFacility = allFacilities.find(f=>f.id===facId);
+  if(!currentFacility){showToast('Facility not found','error');return;}
+  // Check if owner is accepting bookings
+  const ownerFac = getOwnerFacility();
+  if(ownerFac && ownerFac.id===facId && !ownerFac.acceptBookings){
+    showToast('This facility is not accepting bookings right now','warning');return;
+  }
+  bookingStep = 1;
+  resetBookingForm();
+  showBookingStep(1);
+  openModal('booking-modal');
+}
+
+function resetBookingForm(){
+  ['b-name','b-email','b-phone','b-category','b-desc','b-pickup-addr','b-instructions'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.value='';
+  });
+  document.getElementById('b-qty').value=1;
+  document.getElementById('b-condition').value='Working';
+  document.getElementById('photo-preview').classList.add('hidden');
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  selectedSlot=null;
+  selectService('dropoff');
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('b-date').value='';
+  document.getElementById('b-date').min=today;
+  document.getElementById('qr-container').innerHTML='';
+}
+
+function showBookingStep(step){
+  document.querySelectorAll('.booking-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('bstep-'+step).classList.add('active');
+  // Update dots
+  [1,2,3,4].forEach(i=>{
+    const dot=document.getElementById('sdot-'+i);
+    const lbl=document.getElementById('slabel-'+i);
+    if(i<step){dot.classList.add('done');dot.classList.remove('active');}
+    else if(i===step){dot.classList.add('active');dot.classList.remove('done');}
+    else{dot.classList.remove('done','active');}
+    lbl && (lbl.classList.toggle('active',i===step));
+  });
+  [1,2,3].forEach(i=>{
+    const line=document.getElementById('sline-'+i);
+    if(line) line.classList.toggle('done',i<step);
+  });
+  if(step===4) buildConfirmation();
+}
+
+function nextStep(step){
+  if(!validateStep(step-1)) return;
+  bookingStep=step;
+  showBookingStep(step);
+}
+function prevStep(step){bookingStep=step;showBookingStep(step);}
+
+function validateStep(step){
+  let valid=true;
+  if(step===1){
+    const name=document.getElementById('b-name').value.trim();
+    const email=document.getElementById('b-email').value.trim();
+    const phone=document.getElementById('b-phone').value.trim();
+    showErr('err-name',!name);
+    showErr('err-email',!email||!email.includes('@'));
+    showErr('err-phone',!phone||phone.length<7);
+    valid=name&&email&&email.includes('@')&&phone&&phone.length>=7;
+  } else if(step===2){
+    const cat=document.getElementById('b-category').value;
+    showErr('err-category',!cat);
+    valid=!!cat;
+  } else if(step===3){
+    const date=document.getElementById('b-date').value;
+    const today=new Date().toISOString().split('T')[0];
+    showErr('err-date',!date||date<today);
+    showErr('err-slot',!selectedSlot);
+    if(selectedService==='pickup'){
+      const addr=document.getElementById('b-pickup-addr').value.trim();
+      if(!addr){showToast('Please enter pickup address','warning');valid=false;}
+    }
+    valid=valid&&date&&date>=today&&!!selectedSlot;
+  }
+  return valid;
+}
+
+function showErr(id,show){
+  const el=document.getElementById(id);
+  if(el) el.classList.toggle('hidden',!show);
+}
+
+function selectService(type){
+  selectedService=type;
+  document.getElementById('svc-dropoff').classList.toggle('selected',type==='dropoff');
+  document.getElementById('svc-pickup').classList.toggle('selected',type==='pickup');
+  document.getElementById('pickup-address-wrap').classList.toggle('hidden',type!=='pickup');
+}
+
+function selectSlot(el){
+  document.querySelectorAll('.time-slot').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSlot=el.dataset.slot;
+}
+
+function previewPhoto(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=document.getElementById('photo-preview');
+    img.src=e.target.result;
+    img.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+const CARBON_MAP = {
+  'Mobiles/Tablets':0.8,'Computers/Laptops':3.2,'Batteries':1.1,
+  'TV/Monitor':5.4,'Home Appliance':8.2,'Cables/Accessories':0.3,'Printers':4.1,'Other':1.5
+};
+
+function buildConfirmation(){
+  const bid = generateBookingId();
+  pendingBookingId = bid;
+  document.getElementById('confirm-bid').textContent = bid;
+  document.getElementById('confirm-facility').textContent = currentFacility.name;
+  document.getElementById('confirm-service').textContent = selectedService==='dropoff'?'Drop-Off':'Home Pickup';
+  const cat = document.getElementById('b-category').value;
+  const qty = parseInt(document.getElementById('b-qty').value)||1;
+  document.getElementById('confirm-item').textContent = cat;
+  document.getElementById('confirm-qty').textContent = qty;
+  document.getElementById('confirm-date').textContent = document.getElementById('b-date').value;
+  document.getElementById('confirm-time').textContent = selectedSlot;
+  document.getElementById('confirm-name').textContent = document.getElementById('b-name').value;
+  document.getElementById('confirm-email').textContent = document.getElementById('b-email').value;
+  const carbon = ((CARBON_MAP[cat]||1.5)*qty).toFixed(1);
+  document.getElementById('confirm-carbon').textContent = carbon;
+  // QR
+  document.getElementById('qr-container').innerHTML='';
+  try{
+    new QRCode(document.getElementById('qr-container'),{
+      text:'eLocate Booking: '+bid+' | '+currentFacility.name+' | '+document.getElementById('b-date').value,
+      width:96,height:96,
+      colorDark:'#22c55e',colorLight:'#0f1320',
+      correctLevel:QRCode.CorrectLevel.M
+    });
+  } catch(e){}
+}
+
+function generateBookingId(){
+  const d=new Date();
+  const date=d.getFullYear().toString()+(d.getMonth()+1).toString().padStart(2,'0')+d.getDate().toString().padStart(2,'0');
+  const rand=Math.floor(Math.random()*9000+1000);
+  return `ELO-${date}-${rand}`;
+}
+
+async function confirmBooking(){
+  const btn=document.getElementById('confirm-btn');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Confirming...';
+
+  const booking = {
+    id: pendingBookingId,
+    facilityId: currentFacility.id,
+    facilityName: currentFacility.name,
+    facilityEmail: currentFacility.email,
+    facilityAddress: currentFacility.address+', '+currentFacility.city,
+    userName: document.getElementById('b-name').value,
+    userEmail: document.getElementById('b-email').value,
+    userPhone: document.getElementById('b-phone').value,
+    category: document.getElementById('b-category').value,
+    qty: document.getElementById('b-qty').value,
+    condition: document.getElementById('b-condition').value,
+    desc: document.getElementById('b-desc').value,
+    serviceType: selectedService==='dropoff'?'Drop-Off':'Home Pickup',
+    pickupAddress: document.getElementById('b-pickup-addr').value,
+    date: document.getElementById('b-date').value,
+    timeSlot: selectedSlot,
+    instructions: document.getElementById('b-instructions').value,
+    status: 'Pending',
+    createdAt: new Date().toISOString(),
+    carbon: ((CARBON_MAP[document.getElementById('b-category').value]||1.5)*parseInt(document.getElementById('b-qty').value||1)).toFixed(1),
+  };
+
+  // Save to localStorage
+  saveBookingToStorage(booking);
+
+  // Send emails
+  await sendBookingEmails(booking);
+
+  btn.disabled=false;
+  btn.innerHTML='✅ Confirm Booking';
+  closeModal('booking-modal');
+  showToast('Booking confirmed! ID: '+booking.id,'success');
+  // Confetti!
+  if(typeof confetti==='function'){
+    confetti({particleCount:120,spread:70,origin:{y:0.6},colors:['#4ade80','#14b8a6','#f0f4f8']});
+  }
+}
+
+function saveBookingToStorage(booking){
+  const bookings = JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  bookings.unshift(booking);
+  localStorage.setItem('elocate_bookings',JSON.stringify(bookings));
+}
+
+async function sendBookingEmails(booking){
+  if(CONFIG.EMAILJS_PUBLIC_KEY==='YOUR_PUBLIC_KEY'){
+    console.log('EmailJS not configured. Booking saved locally.');
+    return;
+  }
+  const params = {
+    booking_id: booking.id,
+    user_name: booking.userName,
+    user_email: booking.userEmail,
+    facility_name: booking.facilityName,
+    facility_address: booking.facilityAddress,
+    facility_email: booking.facilityEmail,
+    date: booking.date,
+    time: booking.timeSlot,
+    item_category: booking.category,
+    item_qty: booking.qty,
+    service_type: booking.serviceType,
+    qr_url: `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(booking.id)}`,
+  };
+  try{
+    await emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.USER_TEMPLATE_ID, {...params,to_email:booking.userEmail});
+    await emailjs.send(CONFIG.EMAILJS_SERVICE_ID, CONFIG.OWNER_TEMPLATE_ID, {...params,to_email:booking.facilityEmail});
+  }catch(e){console.warn('EmailJS error:',e);}
+}
+
+/* ════════════════════════════════════════════════
+   MY BOOKINGS
+════════════════════════════════════════════════ */
+function loadMyBookings(){
+  const bookings = JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  const grid = document.getElementById('bookings-grid');
+  const noBookings = document.getElementById('no-bookings');
+  if(!bookings.length){
+    grid.innerHTML='';
+    noBookings.style.display='block';
+    return;
+  }
+  noBookings.style.display='none';
+  grid.innerHTML = bookings.map(b=>`
+    <div class="booking-item" id="bitem-${b.id}">
+      <div class="booking-item-header" onclick="toggleBookingCard('${b.id}')">
+        <div>
+          <div class="booking-id">${b.id}</div>
+          <div class="text-sm text-muted">${b.facilityName} — ${b.date}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem">
+          ${statusBadge(b.status)}
+          <span style="color:var(--text-muted);font-size:1rem"></span>
+        </div>
+      </div>
+      <div class="booking-item-body" id="bbody-${b.id}">
+        <div class="booking-detail-grid">
+          <div class="booking-detail"><strong>Facility</strong>${b.facilityName}</div>
+          <div class="booking-detail"><strong>Service</strong>${b.serviceType}</div>
+          <div class="booking-detail"><strong>Category</strong>${b.category}</div>
+          <div class="booking-detail"><strong>Quantity</strong>${b.qty}</div>
+          <div class="booking-detail"><strong>Condition</strong>${b.condition}</div>
+          <div class="booking-detail"><strong>Date</strong>${b.date}</div>
+          <div class="booking-detail"><strong>Time</strong>${b.timeSlot}</div>
+          <div class="booking-detail"><strong>Carbon Saved</strong>${b.carbon} kg CO₂</div>
+          ${b.pickupAddress?`<div class="booking-detail" style="grid-column:1/-1"><strong>Pickup Address</strong>${b.pickupAddress}</div>`:''}
+          ${b.desc?`<div class="booking-detail" style="grid-column:1/-1"><strong>Notes</strong>${b.desc}</div>`:''}
+        </div>
+        ${(b.status==='Pending'||b.status==='Confirmed')?`
+        <button class="btn btn-danger btn-sm" onclick="openUserCancelModal('${b.id}')">Cancel Booking</button>
+        `:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleBookingCard(id){
+  const body=document.getElementById('bbody-'+id);
+  body.classList.toggle('open');
+}
+
+function statusBadge(status){
+  const map={'Pending':'amber','Confirmed':'green','Completed':'blue','Cancelled':'red'};
+  const icons={'Pending':'⏳','Confirmed':'✅','Completed':'🔵','Cancelled':'❌'};
+  return `<span class="badge badge-${map[status]||'amber'}">${icons[status]||''} ${status}</span>`;
+}
+
+function openUserCancelModal(bid){
+  pendingBookingId=bid;
+  document.getElementById('cancel-bid-display').textContent=bid;
+  openModal('cancel-modal');
+}
+
+function confirmCancelBooking(){
+  if(!pendingBookingId) return;
+  const bookings=JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  const b=bookings.find(b=>b.id===pendingBookingId);
+  if(b) b.status='Cancelled';
+  localStorage.setItem('elocate_bookings',JSON.stringify(bookings));
+  closeModal('cancel-modal');
+  showToast('Booking cancelled','info');
+  loadMyBookings();
+}
+
+/* ════════════════════════════════════════════════
+   OWNER ONBOARDING
+════════════════════════════════════════════════ */
+function initOwner(){
+  const owners = JSON.parse(localStorage.getItem('elocate_owners')||'[]');
+  const session = localStorage.getItem('elocate_owner_session');
+  if(session){
+    ownerData = owners.find(o=>o.email===session);
+    if(ownerData){goToDashboard();return;}
+  }
+  if(owners.length){
+    // Show login
+    openModal('owner-login-modal');
+    return;
+  }
+  document.getElementById('onboarding').classList.add('active');
+  setTimeout(initOwnerRegMap,300);
+}
+
+function initOwnerRegMap(){
+  if(ownerRegMap) return;
+  ownerRegMap = L.map('owner-reg-map').setView([20.5937,78.9629],5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(ownerRegMap);
+  ownerRegMap.on('click',e=>{
+    regLatLng={lat:e.latlng.lat,lng:e.latlng.lng};
+    if(regMapMarker) ownerRegMap.removeLayer(regMapMarker);
+    regMapMarker=L.marker([e.latlng.lat,e.latlng.lng]).addTo(ownerRegMap);
+    document.getElementById('reg-map-coords').textContent=`📍 Pinned: ${e.latlng.lat.toFixed(5)}, ${e.latlng.lng.toFixed(5)}`;
+  });
+  setTimeout(()=>ownerRegMap.invalidateSize(),200);
+}
+
+function regNextStep(step){
+  if(!validateRegStep(step-1)) return;
+  document.querySelectorAll('.reg-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('rstep-'+step).classList.add('active');
+  // Update dots
+  [1,2,3].forEach(i=>{
+    const dot=document.getElementById('rdot-'+i);
+    const line=i<3?document.getElementById('rline-'+i):null;
+    if(i<step){dot.classList.add('done');dot.classList.remove('active');}
+    else if(i===step){dot.classList.add('active');dot.classList.remove('done');}
+    else{dot.classList.remove('done','active');}
+    if(line) line.classList.toggle('done',i<step);
+  });
+  if(step===2){setTimeout(()=>{ownerRegMap&&ownerRegMap.invalidateSize()},200);}
+}
+
+function regPrevStep(step){
+  document.querySelectorAll('.reg-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('rstep-'+step).classList.add('active');
+  [1,2,3].forEach(i=>{
+    const dot=document.getElementById('rdot-'+i);
+    const line=i<3?document.getElementById('rline-'+i):null;
+    if(i<step){dot.classList.add('done');dot.classList.remove('active');}
+    else if(i===step){dot.classList.add('active');dot.classList.remove('done');}
+    else{dot.classList.remove('done','active');}
+    if(line) line.classList.toggle('done',i<step);
+  });
+}
+
+function validateRegStep(step){
+  if(step===1){
+    const req=['r-company','r-owner','r-email','r-phone','r-license'];
+    let ok=true;
+    req.forEach(id=>{if(!document.getElementById(id).value.trim()){showToast('Please fill all required fields','warning');ok=false;}});
+    if(!ok) return false;
+    const p1=document.getElementById('r-pass').value;
+    const p2=document.getElementById('r-pass2').value;
+    if(p1.length<8){showToast('Password must be at least 8 characters','warning');return false;}
+    if(p1!==p2){showToast('Passwords do not match','warning');return false;}
+    return true;
+  }
+  if(step===2){
+    const req=['r-address','r-city','r-state','r-pin'];
+    let ok=true;
+    req.forEach(id=>{if(!document.getElementById(id).value.trim()){ok=false;}});
+    if(!ok){showToast('Please fill in facility details','warning');return false;}
+    const cats=getSelectedCats();
+    if(!cats.length){showToast('Please select at least one accepted category','warning');return false;}
+    return true;
+  }
+  return true;
+}
+
+function toggleCat(el){el.classList.toggle('selected')}
+function getSelectedCats(){return [...document.querySelectorAll('#r-cats .cat-checkbox.selected')].map(el=>el.dataset.cat)}
+function toggleDay(el){el.classList.toggle('selected')}
+function getSelectedDays(){return [...document.querySelectorAll('#days-grid .day-checkbox.selected')].map(el=>el.dataset.day)}
+function togglePickupRadius(){document.getElementById('radius-wrap').classList.toggle('hidden',!document.getElementById('svc-pickup-chk').checked)}
+
+let certBase64='',logoBase64='';
+function handleCertUpload(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  document.getElementById('cert-name').textContent=file.name;
+  document.getElementById('cert-name').style.display='block';
+  const reader=new FileReader();
+  reader.onload=e=>certBase64=e.target.result;
+  reader.readAsDataURL(file);
+}
+function handleLogoUpload(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  document.getElementById('logo-name').textContent=file.name;
+  document.getElementById('logo-name').style.display='block';
+  const reader=new FileReader();
+  reader.onload=e=>{
+    logoBase64=e.target.result;
+    const img=document.getElementById('logo-preview');
+    img.src=e.target.result;
+    img.classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitRegistration(){
+  const pass=document.getElementById('r-pass').value;
+  // Simple hash (for demo — real-world should use bcrypt server-side)
+  const hash=btoa(pass+':elocate_salt');
+  const facility = {
+    id:'owner-'+Date.now(),
+    email:document.getElementById('r-email').value,
+    passwordHash:hash,
+    company:document.getElementById('r-company').value,
+    owner:document.getElementById('r-owner').value,
+    phone:document.getElementById('r-phone').value,
+    license:document.getElementById('r-license').value,
+    btype:document.getElementById('r-btype').value,
+    address:document.getElementById('r-address').value,
+    city:document.getElementById('r-city').value,
+    state:document.getElementById('r-state').value,
+    pin:document.getElementById('r-pin').value,
+    lat: regLatLng?regLatLng.lat:13.0827,
+    lng: regLatLng?regLatLng.lng:80.2707,
+    cats:getSelectedCats(),
+    services:{
+      dropoff:document.getElementById('svc-dropoff-chk').checked,
+      pickup:document.getElementById('svc-pickup-chk').checked,
+    },
+    pickupRadius:parseInt(document.querySelector('.radius-slider').value)||10,
+    days:getSelectedDays(),
+    openHour:document.getElementById('r-open').value,
+    closeHour:document.getElementById('r-close').value,
+    desc:document.getElementById('r-desc').value,
+    gst:document.getElementById('r-gst').value,
+    cert:certBase64,
+    logo:logoBase64,
+    status:'Pending',
+    verified:false,
+    active:true,
+    acceptBookings:true,
+    rating:'4.5',
+    bookings:[],
+    createdAt:new Date().toISOString(),
+  };
+  const owners=JSON.parse(localStorage.getItem('elocate_owners')||'[]');
+  if(owners.find(o=>o.email===facility.email)){showToast('An account with this email already exists','error');return;}
+  owners.push(facility);
+  localStorage.setItem('elocate_owners',JSON.stringify(owners));
+  ownerData=facility;
+  // Show done step
+  document.querySelectorAll('.reg-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('rstep-done').classList.add('active');
+}
+
+function ownerLogin(){
+  closeModal('owner-login-modal');
+  document.getElementById('onboarding').classList.add('active');
+  setTimeout(initOwnerRegMap,300);
+}
+
+function doOwnerLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value;
+  const owners=JSON.parse(localStorage.getItem('elocate_owners')||'[]');
+  const hash=btoa(pass+':elocate_salt');
+  const owner=owners.find(o=>o.email===email&&o.passwordHash===hash);
+  if(!owner){showToast('Invalid email or password','error');return;}
+  ownerData=owner;
+  localStorage.setItem('elocate_owner_session',email);
+  closeModal('owner-login-modal');
+  goToDashboard();
+}
+
+function goToDashboard(){
+  document.getElementById('onboarding').classList.remove('active');
+  document.getElementById('owner-interface').classList.add('active');
+  loadDashboard();
+}
+
+function ownerLogout(){
+  localStorage.removeItem('elocate_owner_session');
+  ownerData=null;
+  document.getElementById('owner-interface').classList.remove('active');
+  switchRole();
+}
+
+/* ════════════════════════════════════════════════
+   OWNER DASHBOARD
+════════════════════════════════════════════════ */
+function getOwnerFacility(){
+  const owners=JSON.parse(localStorage.getItem('elocate_owners')||'[]');
+  return owners.find(o=>o.email===ownerData.email)||ownerData;
+}
+
+function saveOwnerFacility(fac){
+  const owners=JSON.parse(localStorage.getItem('elocate_owners')||'[]');
+  const idx=owners.findIndex(o=>o.email===fac.email);
+  if(idx>=0) owners[idx]=fac;
+  else owners.push(fac);
+  localStorage.setItem('elocate_owners',JSON.stringify(owners));
+  ownerData=fac;
+}
+
+function getOwnerBookings(){
+  return JSON.parse(localStorage.getItem('elocate_bookings')||'[]')
+    .filter(b=>b.facilityId===ownerData.id||allFacilities.some(f=>f.id===b.facilityId&&f.email===ownerData.email));
+}
+
+function loadDashboard(){
+  const fac=getOwnerFacility();
+  ownerData=fac;
+  facilityActive=fac.active!==false;
+
+  // Nav
+  document.getElementById('nav-facility-name').textContent=fac.company||'My Facility';
+  const verBadge=document.getElementById('nav-verified-badge');
+  if(fac.verified){verBadge.className='badge badge-green';verBadge.textContent='✅ Verified';}
+  else{verBadge.className='badge badge-amber';verBadge.textContent='⏳ Pending';}
+  document.getElementById('accept-toggle').classList.toggle('on',fac.acceptBookings!==false);
+
+  // Greeting
+  const hr=new Date().getHours();
+  const greet=hr<12?'Good Morning':hr<17?'Good Afternoon':'Good Evening';
+  document.getElementById('dash-greeting').textContent=`${greet}, ${fac.owner} 👋`;
+
+  // Stats with animation
+  const bookings=getOwnerBookings();
+  const pending=bookings.filter(b=>b.status==='Pending').length;
+  const confirmed=bookings.filter(b=>b.status==='Confirmed').length;
+  const completed=bookings.filter(b=>b.status==='Completed').length;
+  const weightMap={'Mobiles/Tablets':0.2,'Computers/Laptops':2.1,'Batteries':0.5,'TV/Monitor':8,'Home Appliance':15,'Cables/Accessories':0.3,'Printers':5,'Other':1};
+  const totalWeight=bookings.filter(b=>b.status==='Completed').reduce((s,b)=>s+(weightMap[b.category]||1)*parseInt(b.qty||1),0);
+  animateCounter('stat-total',bookings.length);
+  animateCounter('stat-pending',pending);
+  animateCounter('stat-confirmed',confirmed);
+  animateCounter('stat-completed',completed);
+  animateCounter('stat-weight',Math.round(totalWeight));
+  animateCounter('stat-carbon',Math.round(totalWeight*2.5));
+
+  // Notif badge
+  const unread=pending;
+  const nb=document.getElementById('notif-count');
+  nb.textContent=unread;
+  nb.classList.toggle('hidden',unread===0);
+
+  // Recent bookings
+  renderRecentBookings(bookings.slice(0,5));
+  renderOwnerBookingsTable(bookings);
+  loadProfile();
+  document.getElementById('active-toggle-text').textContent=facilityActive?'🔴 Deactivate Listing':'🟢 Activate Listing';
+}
+
+function animateCounter(id,target){
+  const el=document.getElementById(id);
+  if(!el) return;
+  let current=0;const step=Math.ceil(target/30);
+  const iv=setInterval(()=>{current=Math.min(current+step,target);el.textContent=current;if(current>=target)clearInterval(iv);},40);
+}
+
+function renderRecentBookings(bookings){
+  const container=document.getElementById('recent-bookings-list');
+  if(!bookings.length){container.innerHTML='<p class="text-muted text-sm">No booking requests yet.</p>';return;}
+  container.innerHTML=bookings.map(b=>`
+    <div class="card" style="margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+      <div>
+        <div style="font-weight:600;font-size:0.9rem;color:var(--green-400)">${b.id}</div>
+        <div class="text-sm text-muted">${b.userName} — ${b.category} × ${b.qty} — ${b.date}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        ${statusBadge(b.status)}
+        ${b.status==='Pending'?`<button class="btn btn-primary btn-sm" onclick="quickConfirm('${b.id}')">Confirm</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderOwnerBookingsTable(bookings){
+  let filtered=bookings;
+  if(ownerCurrentFilter!=='all') filtered=filtered.filter(b=>b.status===ownerCurrentFilter);
+  if(ownerFilterText) filtered=filtered.filter(b=>b.id.toLowerCase().includes(ownerFilterText)||b.userName.toLowerCase().includes(ownerFilterText));
+  const tbody=document.getElementById('bookings-tbody');
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:2rem">No bookings found</td></tr>';return;}
+  tbody.innerHTML=filtered.map(b=>`
+    <tr>
+      <td><span style="font-family:monospace;color:var(--green-400);font-weight:700">${b.id}</span></td>
+      <td>${b.userName}<div class="text-sm text-muted">${b.userEmail}</div></td>
+      <td>${b.category}</td>
+      <td>${b.qty}</td>
+      <td>${b.serviceType}</td>
+      <td>${b.date}<div class="text-sm text-muted">${b.timeSlot}</div></td>
+      <td>${statusBadge(b.status)}</td>
+      <td>
+        <div class="action-btns">
+          ${b.status==='Pending'?`<button class="btn btn-primary btn-sm" onclick="ownerAction('confirm','${b.id}')">✅ Confirm</button>`:''}
+          ${(b.status==='Pending'||b.status==='Confirmed')?`<button class="btn btn-ghost btn-sm" onclick="ownerAction('reschedule','${b.id}')">🔄</button>`:''}
+          ${b.status==='Confirmed'?`<button class="btn btn-outline btn-sm" onclick="ownerAction('complete','${b.id}')">✔ Done</button>`:''}
+          ${(b.status==='Pending'||b.status==='Confirmed')?`<button class="btn btn-danger btn-sm" onclick="ownerAction('cancel','${b.id}')">✕</button>`:''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterOwnerBookings(filter,el){
+  ownerCurrentFilter=filter;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOwnerBookingsTable(JSON.parse(localStorage.getItem('elocate_bookings')||'[]').filter(b=>b.facilityId===ownerData.id||true));
+}
+function searchOwnerBookings(val){ownerFilterText=val.toLowerCase();renderOwnerBookingsTable(JSON.parse(localStorage.getItem('elocate_bookings')||'[]'));}
+
+function ownerAction(action,bid){
+  currentActionBid=bid;
+  const bookings=JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  const b=bookings.find(b=>b.id===bid);
+  if(!b) return;
+  if(action==='confirm'){
+    b.status='Confirmed';
+    localStorage.setItem('elocate_bookings',JSON.stringify(bookings));
+    sendStatusEmail(b,'Confirmed','Great news! Your booking has been confirmed.');
+    showToast('Booking confirmed & user notified','success');
+    loadDashboard();
+  } else if(action==='reschedule'){
+    document.getElementById('reschedule-bid').textContent=bid;
+    openModal('reschedule-modal');
+  } else if(action==='complete'){
+    b.status='Completed';
+    localStorage.setItem('elocate_bookings',JSON.stringify(bookings));
+    sendStatusEmail(b,'Completed','Your e-waste has been successfully recycled!');
+    showToast('Booking marked as completed','success');
+    loadDashboard();
+  } else if(action==='cancel'){
+    selectedCancelReason='';
+    document.querySelectorAll('.reason-btn').forEach(r=>r.classList.remove('selected'));
+    document.getElementById('other-reason-wrap').classList.add('hidden');
+    openModal('owner-cancel-modal');
+  }
+}
+
+function quickConfirm(bid){ownerAction('confirm',bid);}
+
+function confirmReschedule(){
+  const bid=document.getElementById('reschedule-bid').textContent;
+  const date=document.getElementById('reschedule-date').value;
+  const slot=document.getElementById('reschedule-slot').value;
+  if(!date){showToast('Please select a new date','warning');return;}
+  const bookings=JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  const b=bookings.find(b=>b.id===bid);
+  if(!b) return;
+  b.date=date;b.timeSlot=slot;b.status='Confirmed';
+  localStorage.setItem('elocate_bookings',JSON.stringify(bookings));
+  sendStatusEmail(b,'Rescheduled',`Your booking has been rescheduled to ${date}, ${slot}.`);
+  closeModal('reschedule-modal');
+  showToast('Booking rescheduled & user notified','success');
+  loadDashboard();
+}
+
+function selectReason(btn,reason){
+  document.querySelectorAll('.reason-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCancelReason=reason;
+  document.getElementById('other-reason-wrap').classList.toggle('hidden',reason!=='Other');
+}
+
+function confirmOwnerCancel(){
+  if(!selectedCancelReason){showToast('Please select a cancellation reason','warning');return;}
+  const reason=selectedCancelReason==='Other'?document.getElementById('other-reason').value.trim():selectedCancelReason;
+  if(!reason){showToast('Please specify a reason','warning');return;}
+  const bookings=JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  const b=bookings.find(b=>b.id===currentActionBid);
+  if(b){
+    b.status='Cancelled';b.cancelReason=reason;
+    localStorage.setItem('elocate_bookings',JSON.stringify(bookings));
+    sendStatusEmail(b,'Cancelled',`Your booking has been cancelled. Reason: ${reason}. Please rebook.`);
+  }
+  closeModal('owner-cancel-modal');
+  showToast('Booking cancelled & user notified','info');
+  loadDashboard();
+}
+
+async function sendStatusEmail(booking,status,msg){
+  if(CONFIG.EMAILJS_PUBLIC_KEY==='YOUR_PUBLIC_KEY') return;
+  const params={
+    booking_id:booking.id,user_name:booking.userName,to_email:booking.userEmail,
+    facility_name:booking.facilityName,date:booking.date,time:booking.timeSlot,
+    status,message:msg,
+    item_category:booking.category,item_qty:booking.qty,
+  };
+  try{await emailjs.send(CONFIG.EMAILJS_SERVICE_ID,CONFIG.STATUS_TEMPLATE_ID,params);}
+  catch(e){console.warn('Email error:',e);}
+}
+
+function toggleAccept(){
+  const fac=getOwnerFacility();
+  fac.acceptBookings=!fac.acceptBookings;
+  saveOwnerFacility(fac);
+  document.getElementById('accept-toggle').classList.toggle('on',fac.acceptBookings);
+  showToast(fac.acceptBookings?'Now accepting bookings':'Stopped accepting new bookings','info');
+}
+
+function showNotifications(){showToast('All pending bookings require your review','info');}
+
+function showOwnerPanel(panel,el){
+  document.querySelectorAll('.owner-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.owner-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+panel).classList.add('active');
+  el.classList.add('active');
+  if(panel==='analytics') renderCharts();
+  if(panel==='bookings') renderOwnerBookingsTable(JSON.parse(localStorage.getItem('elocate_bookings')||'[]'));
+}
+
+/* ════════════════════════════════════════════════
+   ANALYTICS CHARTS
+════════════════════════════════════════════════ */
+function renderCharts(){
+  const bookings=JSON.parse(localStorage.getItem('elocate_bookings')||'[]');
+  // Weekly
+  const weeks=['Week 1','Week 2','Week 3','Week 4'];
+  const weekData=weeks.map((_,i)=>bookings.filter(b=>{
+    const d=new Date(b.createdAt||b.date||Date.now());
+    const weekOfMonth=Math.ceil(d.getDate()/7);
+    return weekOfMonth===i+1;
+  }).length||Math.floor(Math.random()*5)+1);
+
+  destroyChart('chart-weekly');
+  charts['chart-weekly']=new Chart(document.getElementById('chart-weekly'),{
+    type:'bar',
+    data:{labels:weeks,datasets:[{label:'Bookings',data:weekData,backgroundColor:'rgba(74,222,128,0.6)',borderColor:'#4ade80',borderWidth:2,borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.05)'}},y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#94a3b8'}}}}
+  });
+
+  // Category
+  const catCounts={};
+  bookings.forEach(b=>{catCounts[b.category]=(catCounts[b.category]||0)+1;});
+  const catLabels=Object.keys(catCounts).length?Object.keys(catCounts):['Mobiles','Laptops','Batteries','TVs'];
+  const catData=Object.keys(catCounts).length?Object.values(catCounts):[3,5,2,4];
+  destroyChart('chart-category');
+  charts['chart-category']=new Chart(document.getElementById('chart-category'),{
+    type:'doughnut',
+    data:{labels:catLabels,datasets:[{data:catData,backgroundColor:['#4ade80','#14b8a6','#8b5cf6','#f59e0b','#3b82f6','#ef4444','#ec4899'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',padding:12,font:{size:11}}}}}
+  });
+
+  // Service Ratio
+  const dropoffs=bookings.filter(b=>b.serviceType==='Drop-Off').length||3;
+  const pickups=bookings.filter(b=>b.serviceType==='Home Pickup').length||2;
+  destroyChart('chart-service');
+  charts['chart-service']=new Chart(document.getElementById('chart-service'),{
+    type:'pie',
+    data:{labels:['Drop-Off','Home Pickup'],datasets:[{data:[dropoffs,pickups],backgroundColor:['#22c55e','#14b8a6'],borderWidth:0}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',padding:12,font:{size:11}}}}}
+  });
+}
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+/* ════════════════════════════════════════════════
+   PROFILE
+════════════════════════════════════════════════ */
+function loadProfile(){
+  const fac=getOwnerFacility();
+  document.getElementById('p-company').value=fac.company||'';
+  document.getElementById('p-owner').value=fac.owner||'';
+  document.getElementById('p-email').value=fac.email||'';
+  document.getElementById('p-phone').value=fac.phone||'';
+  document.getElementById('p-address').value=fac.address||'';
+  document.getElementById('p-city').value=fac.city||'';
+  document.getElementById('p-state').value=fac.state||'';
+  document.getElementById('p-pin').value=fac.pin||'';
+  document.getElementById('p-desc').value=fac.desc||'';
+  document.getElementById('p-open').value=fac.openHour||'09:00';
+  document.getElementById('p-close').value=fac.closeHour||'18:00';
+}
+
+function saveProfile(){
+  const fac=getOwnerFacility();
+  fac.company=document.getElementById('p-company').value;
+  fac.owner=document.getElementById('p-owner').value;
+  fac.phone=document.getElementById('p-phone').value;
+  fac.address=document.getElementById('p-address').value;
+  fac.city=document.getElementById('p-city').value;
+  fac.state=document.getElementById('p-state').value;
+  fac.pin=document.getElementById('p-pin').value;
+  fac.desc=document.getElementById('p-desc').value;
+  fac.openHour=document.getElementById('p-open').value;
+  fac.closeHour=document.getElementById('p-close').value;
+  saveOwnerFacility(fac);
+  showToast('Profile saved successfully','success');
+  loadDashboard();
+}
+
+function toggleFacilityActive(){
+  const fac=getOwnerFacility();
+  fac.active=!fac.active;
+  facilityActive=fac.active;
+  saveOwnerFacility(fac);
+  document.getElementById('active-toggle-text').textContent=fac.active?'🔴 Deactivate Listing':'🟢 Activate Listing';
+  showToast(fac.active?'Facility is now visible to users':'Facility hidden from user search','info');
+}
+
+function showPublicPreview(){
+  const fac=getOwnerFacility();
+  document.getElementById('preview-content').innerHTML=`
+    <div style="background:var(--green-glow);border:1px solid var(--border-green);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+        ${fac.logo?`<img src="${fac.logo}" style="width:60px;height:60px;border-radius:50%;object-fit:contain;background:var(--bg-secondary)"/>`:'<div style="width:60px;height:60px;border-radius:50%;background:var(--green-glow);display:flex;align-items:center;justify-content:center;font-size:2rem">🏭</div>'}
+        <div>
+          <div style="font-size:1.3rem;font-weight:700;font-family:\'Cormorant Garamond\',serif">${fac.company}</div>
+          <div style="font-size:0.85rem;color:var(--text-secondary)">${fac.btype}</div>
+          ${fac.verified?'<span class="badge badge-green">✅ Verified</span>':'<span class="badge badge-amber">⏳ Pending</span>'}
+        </div>
+      </div>
+      <div style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:1rem">${fac.desc||'No description provided.'}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;font-size:0.85rem">
+        <div><strong style="color:var(--text-secondary);font-size:0.72rem;display:block;text-transform:uppercase;">Address</strong>${fac.address}, ${fac.city}, ${fac.state} ${fac.pin}</div>
+        <div><strong style="color:var(--text-secondary);font-size:0.72rem;display:block;text-transform:uppercase;">Hours</strong>${fac.openHour} – ${fac.closeHour}</div>
+        <div><strong style="color:var(--text-secondary);font-size:0.72rem;display:block;text-transform:uppercase;">Services</strong>${[fac.services&&fac.services.dropoff?'Drop-Off':'',fac.services&&fac.services.pickup?'Home Pickup':''].filter(Boolean).join(', ')||'Drop-Off'}</div>
+        <div><strong style="color:var(--text-secondary);font-size:0.72rem;display:block;text-transform:uppercase;">Rating</strong>⭐ ${fac.rating||'4.5'}</div>
+      </div>
+      <div style="margin-top:1rem"><strong style="font-size:0.72rem;text-transform:uppercase;color:var(--text-secondary)">Accepts:</strong><div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem">${(fac.cats||[]).map(c=>`<span class="cat-tag">${c}</span>`).join('')}</div></div>
+      <button class="btn btn-primary btn-lg w-full mt-2" disabled>📅 Book Now (Preview)</button>
+    </div>
+  `;
+  openModal('preview-modal');
+}
+
+/* ════════════════════════════════════════════════
+   MODAL HELPERS
+════════════════════════════════════════════════ */
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open')});
+});
+
+/* ════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════ */
+function showToast(msg,type='info',title=''){
+  const icons={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};
+  const titles={success:'Success',error:'Error',warning:'Warning',info:'Notice'};
+  const toast=document.createElement('div');
+  toast.className=`toast ${type}`;
+  toast.innerHTML=`
+    <span class="toast-icon">${icons[type]}</span>
+    <div class="toast-body">
+      <div class="toast-title">${title||titles[type]}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+  `;
+  document.getElementById('toast-container').appendChild(toast);
+  setTimeout(()=>toast.remove(),4500);
+}
+</script>
+</body>
+</html>

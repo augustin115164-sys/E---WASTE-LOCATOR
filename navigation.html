@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <title>Navigation — elocate.</title>
+  <meta name="description" content="Turn-by-turn driving navigation to your selected e-waste facility." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    /* ═══════════════════════════════════════════
+       RESET & VARIABLES
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark:      linear-gradient(135deg, #4b2a48 0%, #863d65 50%, #ae4876 100%);
+      --bg-panel:     rgba(75, 42, 72, 0.95);
+      --bg-card:      rgba(255, 255, 255, 0.08);
+      --border:       rgba(255, 255, 255, 0.15);
+      --primary:      #f27c66;
+      --primary-dim:  rgba(242, 124, 102, 0.15);
+      --primary-glow: rgba(242, 124, 102, 0.4);
+      --text-main:    #ffffff;
+      --text-muted:   #e2e8f0;
+      --danger:       #ef4444;
+      --warning:      #f59e0b;
+      --info:         #38bdf8;
+      --radius:       12px;
+      --panel-w:      340px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-dark) fixed;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════ */
+    #app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    #map {
+      flex: 1;
+      height: 100%;
+      background: #0d1117;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════════
+       LEAFLET OVERRIDES
+    ═══════════════════════════════════════════ */
+    .leaflet-control-zoom a {
+      background: var(--bg-panel) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border) !important;
+    }
+    .leaflet-control-zoom a:hover { background: var(--bg-card) !important; color: var(--primary) !important; }
+    .leaflet-bar { border: 1px solid var(--border) !important; box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important; }
+    .leaflet-routing-container { display: none !important; } /* hide default OSRM panel */
+
+    /* ═══════════════════════════════════════════
+       SIDE PANEL
+    ═══════════════════════════════════════════ */
+    #side-panel {
+      width: var(--panel-w);
+      height: 100%;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* ─── Header ─── */
+    .panel-header {
+      padding: 16px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .back-btn:hover { color: var(--text-main); border-color: var(--primary); }
+
+    .panel-title-wrap { flex: 1; min-width: 0; }
+    .panel-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .panel-dest {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    /* ─── Summary Strip ─── */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .summary-card.loaded { border-color: rgba(34,197,94,0.3); }
+    .summary-card.loaded::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    .summary-icon { font-size: 1rem; margin-bottom: 3px; }
+    .summary-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      line-height: 1.2;
+      transition: color 0.4s;
+      word-break: break-word;
+    }
+    .summary-value.ready { color: var(--text-main); }
+    .summary-label {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ─── Status Bar ─── */
+    #status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(34,197,94,0.05);
+      flex-shrink: 0;
+      min-height: 36px;
+    }
+    #status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+    #status-dot.ready { background: var(--primary); }
+    #status-dot.error { background: var(--danger); }
+
+    /* ─── Directions List ─── */
+    .dir-header {
+      padding: 10px 16px 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    #directions-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 10px 12px;
+    }
+    #directions-list::-webkit-scrollbar { width: 4px; }
+    #directions-list::-webkit-scrollbar-track { background: transparent; }
+    #directions-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .step-item:hover { background: rgba(255,255,255,0.04); }
+    .step-item + .step-item { border-top: 1px solid rgba(255,255,255,0.04); }
+
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-item.arrival .step-num {
+      background: var(--primary-dim);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .step-body { flex: 1; }
+    .step-text {
+      font-size: 0.83rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+    .step-item.arrival .step-text { color: var(--primary); font-weight: 600; }
+    .step-dist {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .steps-placeholder {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    /* ─── Panel Footer ─── */
+    .panel-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: transparent;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gmaps-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #061008;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.25s;
+      letter-spacing: 0.2px;
+    }
+    .gmaps-btn:hover {
+      background: #16a34a;
+      box-shadow: 0 0 24px var(--primary-glow);
+      transform: translateY(-1px);
+    }
+    .gmaps-btn:active { transform: none; }
+
+    .recalc-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .recalc-btn:hover { color: var(--text-main); border-color: rgba(255,255,255,0.2); }
+
+    /* ═══════════════════════════════════════════
+       LOADING OVERLAY
+    ═══════════════════════════════════════════ */
+    #loading-overlay {
+      position: fixed; inset: 0;
+      background: var(--bg-dark);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.5s;
+    }
+    #loading-overlay.fade-out { opacity: 0; pointer-events: none; }
+
+    .loader-logo {
+      font-size: 2.8rem;
+      animation: pulse-logo 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse-logo {
+      0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 10px var(--primary-glow)); }
+      50%       { transform: scale(1.2); filter: drop-shadow(0 0 24px var(--primary-glow)); }
+    }
+    .loader-spinner {
+      width: 38px; height: 38px;
+      border: 3px solid rgba(255,255,255,0.08);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading-msg {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 260px;
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════
+       ERROR OVERLAY
+    ═══════════════════════════════════════════ */
+    #error-overlay {
+      position: fixed; inset: 0;
+      background: var(--bg-dark);
+      z-index: 9998;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 40px;
+    }
+    #error-overlay.active { display: flex; }
+    .error-icon { font-size: 3rem; }
+    .error-title { font-size: 1.3rem; font-weight: 700; }
+    .error-msg { color: var(--text-muted); font-size: 0.9rem; max-width: 320px; line-height: 1.6; }
+    .err-back-btn {
+      margin-top: 8px;
+      padding: 12px 28px;
+      background: var(--primary);
+      color: #061008;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .err-back-btn:hover { background: #16a34a; }
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    #toast-area {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 8000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+      animation: toast-in 0.3s ease forwards;
+    }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════════
+       MOBILE
+    ═══════════════════════════════════════════ */
+    @media (max-width: 680px) {
+      #app { flex-direction: column; }
+
+      #side-panel {
+        width: 100%;
+        height: 50vh;
+        max-height: 50vh;
+        border-right: none;
+        border-top: 1px solid var(--border);
+        order: 2;
+      }
+
+      #map {
+        height: 50vh;
+        order: 1;
+      }
+
+      :root { --panel-w: 100%; }
+    }
+
+    /* User & destination marker pulse */
+    .user-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #f472b6;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 6px rgba(244,114,182,0.25), 0 2px 8px rgba(0,0,0,.5);
+      animation: user-pulse 2s ease-in-out infinite;
+    }
+    @keyframes user-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(244,114,182,0.3); }
+      50%       { box-shadow: 0 0 0 10px rgba(244,114,182,0.1); }
+    }
+    .dest-marker {
+      display: flex; align-items: center; justify-content: center;
+      width: 34px; height: 34px;
+      background: var(--primary);
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 16px rgba(34,197,94,0.5);
+      font-size: 0.9rem;
+    }
+    .dest-marker span { transform: rotate(45deg); display: block; }
+
+    /* ── Navigation arrow marker ── */
+    .nav-arrow-wrap {
+      position: relative;
+      width: 36px; height: 36px;
+    }
+    .nav-arrow {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark, #d25f4b));
+      border: 3px solid #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.35), 0 4px 14px rgba(0,0,0,0.5);
+      transition: transform 0.35s ease;
+      animation: nav-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes nav-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(242,124,102,0.4), 0 4px 14px rgba(0,0,0,0.5); }
+      50%       { box-shadow: 0 0 0 10px rgba(242,124,102,0.12), 0 4px 14px rgba(0,0,0,0.5); }
+    }
+
+    /* ── Start Navigation button ── */
+    .start-nav-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark, #d25f4b) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.97rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: all 0.25s;
+      letter-spacing: 0.2px;
+      box-shadow: 0 0 18px rgba(242,124,102,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .start-nav-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+      border-radius: inherit;
+    }
+    .start-nav-btn:hover:not(:disabled) {
+      box-shadow: 0 0 30px rgba(242,124,102,0.55);
+      transform: translateY(-1px);
+    }
+    .start-nav-btn:active:not(:disabled) { transform: none; }
+    .start-nav-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .start-nav-btn.navigating {
+      background: linear-gradient(135deg, #0f766e 0%, #065f46 100%);
+      box-shadow: 0 0 20px rgba(20,184,166,0.4);
+      animation: nav-btn-glow 2s ease-in-out infinite;
+    }
+    @keyframes nav-btn-glow {
+      0%, 100% { box-shadow: 0 0 16px rgba(20,184,166,0.4); }
+      50%       { box-shadow: 0 0 30px rgba(20,184,166,0.65); }
+    }
+
+    /* ── Navigating status badge ── */
+    .nav-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(59,130,246,0.12);
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      font-weight: 500;
+    }
+    .nav-badge.active { display: flex; }
+    .nav-badge-dot {
+      width: 8px; height: 8px;
+      background: #3b82f6;
+      border-radius: 50%;
+      flex-shrink: 0;
+      animation: blink-dot 1s ease-in-out infinite;
+    }
+    @keyframes blink-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.25; }
+    }
+
+    /* ── Progress bar (thin strip at top of panel footer) ── */
+    .nav-progress-wrap {
+      display: none;
+      height: 3px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .nav-progress-wrap.active { display: block; }
+    .nav-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #ae4876);
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loader-logo">♻️</div>
+    <div class="loader-spinner"></div>
+    <p id="loading-msg">Detecting your location…</p>
+  </div>
+
+  <!-- Error Overlay -->
+  <div id="error-overlay">
+    <div class="error-icon">🚨</div>
+    <h2 class="error-title">Navigation Unavailable</h2>
+    <p class="error-msg" id="error-msg">Something went wrong. Please go back and try again.</p>
+    <button class="err-back-btn" onclick="history.back()">← Go Back</button>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app">
+
+    <!-- ── Side Panel ── -->
+    <aside id="side-panel">
+
+      <div class="panel-header">
+        <button class="back-btn" onclick="history.back()" title="Back">←</button>
+        <div class="panel-title-wrap">
+          <div class="panel-label">🧭 Navigation</div>
+          <div class="panel-dest" id="dest-name">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Summary cards -->
+      <div class="summary-strip">
+        <div class="summary-card" id="card-time">
+          <div class="summary-icon">🕐</div>
+          <div class="summary-value" id="eta-val">—</div>
+          <div class="summary-label">ETA</div>
+        </div>
+        <div class="summary-card" id="card-dist">
+          <div class="summary-icon">📏</div>
+          <div class="summary-value" id="dist-val">—</div>
+          <div class="summary-label">Distance</div>
+        </div>
+        <div class="summary-card" id="card-road">
+          <div class="summary-icon">🛣️</div>
+          <div class="summary-value" id="road-val" style="font-size:0.72rem; line-height:1.3;">—</div>
+          <div class="summary-label">Route</div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div id="status-bar">
+        <div id="status-dot"></div>
+        <span id="status-text">Calculating route…</span>
+      </div>
+
+      <!-- Directions -->
+      <div class="dir-header">Step-by-step Directions</div>
+      <div id="directions-list">
+        <div class="steps-placeholder">Fetching route from OSRM…</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="panel-footer">
+        <!-- Navigation progress bar -->
+        <div class="nav-progress-wrap" id="nav-progress-wrap">
+          <div class="nav-progress-bar" id="nav-progress-bar"></div>
+        </div>
+
+        <!-- Navigating badge -->
+        <div class="nav-badge" id="nav-badge">
+          <div class="nav-badge-dot"></div>
+          <span id="nav-badge-text">Navigating… warming up</span>
+        </div>
+
+        <!-- Start Navigation -->
+        <button class="start-nav-btn" id="start-nav-btn" onclick="startNavigation()" disabled>
+          <span>🧭</span> Start Navigation
+        </button>
+
+        <button class="gmaps-btn" onclick="openInGoogleMaps()">
+          <span>🗺️</span> Open in Google Maps
+        </button>
+        <button class="recalc-btn" onclick="recalculate()">
+          🔄 Recalculate Route
+        </button>
+      </div>
+    </aside>
+
+    <!-- Map -->
+    <div id="map"></div>
+  </div>
+
+  <!-- Toast area -->
+  <div id="toast-area"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Leaflet Routing Machine (uses OSRM — free, no API key) -->
+  <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.min.js"></script>
+
+  <script>
+    /* ═══════════════════════════════════════════
+       PARSE URL PARAMS
+    ═══════════════════════════════════════════ */
+    const params   = new URLSearchParams(window.location.search);
+    const destLat  = parseFloat(params.get('lat'));
+    const destLng  = parseFloat(params.get('lng'));
+    const destName = decodeURIComponent(params.get('name') || 'E-Waste Facility');
+
+    if (isNaN(destLat) || isNaN(destLng)) {
+      showError('Invalid destination coordinates.<br>Please go back and select a facility again.');
+    }
+
+    document.getElementById('dest-name').textContent = destName;
+    document.title = `Navigate to ${destName} — elocate`;
+
+    /* ═══════════════════════════════════════════
+       GLOBALS
+    ═══════════════════════════════════════════ */
+    let map            = null;
+    let routingControl = null;
+    let userMarker     = null;
+    let destMarker     = null;
+    let userLatLng     = null;
+
+    // GPS navigation state
+    let routeCoords    = [];   // decoded polyline [{lat,lng},...]
+    let totalRouteSecs = 0;    // total route time in seconds (from OSRM)
+    let navTotalDist   = 0;    // total route distance in metres
+    let navMarker      = null; // blue arrow marker (your position)
+    let isNavigating   = false;
+    let navWatchId     = null; // geolocation.watchPosition handle
+    let prevNavLatLng  = null; // previous GPS fix (for bearing calc)
+
+    /* ═══════════════════════════════════════════
+       INIT MAP
+    ═══════════════════════════════════════════ */
+    function initMap(uLat, uLng) {
+      map = L.map('map', {
+        center: [(uLat + destLat) / 2, (uLng + destLng) / 2],
+        zoom: 11,
+        zoomControl: true,
+      });
+
+      // OpenStreetMap standard tiles — bright & clearly readable, no API key needed
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+      }).addTo(map);
+
+      // Boost contrast & saturation so road labels & the green route line pop
+      const tilePanes = document.querySelectorAll('.leaflet-tile-pane');
+      tilePanes.forEach(p => { p.style.filter = 'saturate(1.15) contrast(1.05)'; });
+
+      // Move zoom control to bottom-right
+      map.zoomControl.setPosition('bottomright');
+
+      userLatLng = { lat: uLat, lng: uLng };
+
+      // User location marker
+      userMarker = L.marker([uLat, uLng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="user-dot"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+        }),
+        zIndexOffset: 1000,
+      }).addTo(map).bindPopup('<strong>📍 You are here</strong>');
+
+      // Destination marker
+      destMarker = L.marker([destLat, destLng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="dest-marker"><span>♻</span></div>',
+          iconSize: [34, 34],
+          iconAnchor: [17, 34],
+          popupAnchor: [0, -36],
+        }),
+      }).addTo(map).bindPopup(`<strong>🏭 ${destName}</strong>`);
+
+      calculateRoute(uLat, uLng);
+    }
+
+    /* ═══════════════════════════════════════════
+       ROUTE CALCULATION — OSRM (free, no key)
+    ═══════════════════════════════════════════ */
+    function calculateRoute(uLat, uLng) {
+      setStatus('Fetching route…', false);
+
+      if (routingControl) {
+        map.removeControl(routingControl);
+        routingControl = null;
+      }
+
+      routingControl = L.Routing.control({
+        waypoints: [
+          L.latLng(uLat, uLng),
+          L.latLng(destLat, destLng),
+        ],
+        router: L.Routing.osrmv1({
+          serviceUrl: 'https://router.project-osrm.org/route/v1',
+          profile: 'driving',
+        }),
+        lineOptions: {
+          styles: [
+            { color: '#22c55e', opacity: 0.95, weight: 6 },
+            { color: '#166534', opacity: 0.3,  weight: 10 },
+          ],
+          extendToWaypoints: true,
+          missingRouteTolerance: 0,
+        },
+        show: false,            // hide the built-in panel
+        fitSelectedRoutes: true,
+        createMarker: () => null, // we have custom markers
+        routeWhileDragging: false,
+      });
+
+      routingControl.on('routesfound', (e) => {
+        hideLoading();
+        const route   = e.routes[0];
+        const summary = route.summary;
+
+        /* ── ETA ── */
+        totalRouteSecs = summary.totalTime;
+        const hrs  = Math.floor(totalRouteSecs / 3600);
+        const mins = Math.floor((totalRouteSecs % 3600) / 60);
+        const etaText = hrs > 0 ? `${hrs}h ${mins}m` : `${mins} min`;
+
+        /* ── Distance ── */
+        const km = summary.totalDistance / 1000;
+        const distText = km >= 1 ? km.toFixed(1) + ' km' : Math.round(summary.totalDistance) + ' m';
+
+        /* ── Via road (first instruction road name) ── */
+        const viaText = route.instructions?.[0]?.road || route.name || '—';
+
+        setCardValue('eta-val',  etaText,  'card-time');
+        setCardValue('dist-val', distText, 'card-dist');
+        setCardValue('road-val', viaText,  'card-road');
+
+        setStatus(`Route found · ${etaText} · ${distText}`, true);
+        renderSteps(route.instructions);
+
+        /* ── Store decoded polyline for simulation ── */
+        routeCoords = route.coordinates.map(c => ({ lat: c.lat, lng: c.lng }));
+
+        /* ── Enable Start Navigation button ── */
+        const startBtn = document.getElementById('start-nav-btn');
+        if (startBtn && routeCoords.length > 1) startBtn.disabled = false;
+      });
+
+      routingControl.on('routingerror', (e) => {
+        hideLoading();
+        const msg = e.error?.message || 'Routing failed.';
+        setStatus(msg + ' — Try recalculating.', false, true);
+        document.getElementById('directions-list').innerHTML =
+          `<div class="steps-placeholder" style="color:var(--danger);">⚠️ ${msg}<br><small>The OSRM routing service may be temporarily unavailable.</small></div>`;
+        showToast('⚠️ ' + msg);
+      });
+
+      routingControl.addTo(map);
+    }
+
+    /* ═══════════════════════════════════════════
+       RENDER STEP-BY-STEP DIRECTIONS
+    ═══════════════════════════════════════════ */
+    const MANEUVER_ICON = {
+      'SlightRight':   '↗', 'SlightLeft':    '↖',
+      'Right':         '→', 'Left':          '←',
+      'SharpRight':    '↪', 'SharpLeft':     '↩',
+      'Uturn':        '↩',
+      'Straight':      '↑',
+      'RoundaboutExit':'🔄',
+      'WaypointReached':'📍',
+      'Depart':        '🟢',
+      'Head':          '↑',
+    };
+
+    function renderSteps(instructions) {
+      if (!instructions || instructions.length === 0) {
+        document.getElementById('directions-list').innerHTML =
+          '<div class="steps-placeholder">No step-by-step data available.</div>';
+        return;
+      }
+
+      const html = instructions.map((inst, i) => {
+        const icon = MANEUVER_ICON[inst.type] || '•';
+        const text = inst.text || inst.type || '—';
+        const dist = formatDist(inst.distance);
+        const isLast = i === instructions.length - 1;
+
+        return `
+          <div class="step-item${isLast ? ' arrival' : ''}"
+               onclick="focusStep(${inst.index || 0})">
+            <div class="step-num">${isLast ? '🏁' : icon}</div>
+            <div class="step-body">
+              <div class="step-text">${escHtml(text)}</div>
+              ${dist ? `<div class="step-dist">${dist}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      // Arrival row
+      const arrival = `
+        <div class="step-item arrival">
+          <div class="step-num">🏭</div>
+          <div class="step-body">
+            <div class="step-text">Arrive at ${escHtml(destName)}</div>
+            <div class="step-dist">Destination</div>
+          </div>
+        </div>`;
+
+      document.getElementById('directions-list').innerHTML = html + arrival;
+    }
+
+    function formatDist(m) {
+      if (!m && m !== 0) return '';
+      return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m';
+    }
+
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /* Focus map on a step */
+    function focusStep(idx) {
+      if (!routingControl) return;
+      try {
+        const routes = routingControl.getRouter();
+        // Just pan to step coordinates if available
+      } catch {}
+    }
+
+    /* ═══════════════════════════════════════════
+       SIMULATED NAVIGATION
+    ═══════════════════════════════════════════ */
+
+    /* Bearing between two lat/lng points (degrees 0-360) */
+    function calcBearing(from, to) {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const dLng = toRad(to.lng - from.lng);
+      const lat1 = toRad(from.lat), lat2 = toRad(to.lat);
+      const y = Math.sin(dLng) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    /* Haversine distance in metres */
+    function haversine(a, b) {
+      const R = 6371000;
+      const toR = d => d * Math.PI / 180;
+      const dLat = toR(b.lat - a.lat), dLng = toR(b.lng - a.lng);
+      const h = Math.sin(dLat/2)**2 + Math.cos(toR(a.lat))*Math.cos(toR(b.lat))*Math.sin(dLng/2)**2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    /* Format seconds → 'Xh Ym' or 'Y min' */
+    function formatETA(secs) {
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      return h > 0 ? `${h}h ${m}m` : `${Math.max(1, m)} min`;
+    }
+
+    /* ──────────────────────────────────────────────────────────
+       Find the nearest point on the route polyline to a GPS fix.
+       Returns { index, distToRoute } where index is the closest coord index.
+    ────────────────────────────────────────────────────────── */
+    function nearestRoutePoint(lat, lng) {
+      let bestIdx  = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < routeCoords.length; i++) {
+        const d = haversine({ lat, lng }, routeCoords[i]);
+        if (d < bestDist) { bestDist = d; bestIdx = i; }
+      }
+      return { index: bestIdx, distToRoute: bestDist };
+    }
+
+    /* Distance from start of polyline up to index idx */
+    function distAlongRoute(idx) {
+      let d = 0;
+      for (let i = 1; i <= idx && i < routeCoords.length; i++)
+        d += haversine(routeCoords[i - 1], routeCoords[i]);
+      return d;
+    }
+
+    function startNavigation() {
+      if (isNavigating || routeCoords.length < 2) return;
+
+      /* Check browser support */
+      if (!navigator.geolocation) {
+        showToast('⚠️ Your browser does not support GPS. Cannot start navigation.');
+        return;
+      }
+
+      isNavigating = true;
+      prevNavLatLng = null;
+
+      /* Pre-compute total route distance */
+      navTotalDist = 0;
+      for (let i = 1; i < routeCoords.length; i++)
+        navTotalDist += haversine(routeCoords[i - 1], routeCoords[i]);
+
+      /* UI — navigating state */
+      const btn = document.getElementById('start-nav-btn');
+      btn.disabled = true;
+      btn.classList.add('navigating');
+      btn.innerHTML = '<span>🧭</span> Navigating…';
+      document.getElementById('nav-badge').classList.add('active');
+      document.getElementById('nav-progress-wrap').classList.add('active');
+      setStatus('🧭 Navigating… following your GPS', true);
+      showToast('🧭 Navigation started — move and the map will follow you!');
+
+      /* Remove static user marker */
+      if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+
+      /* Zoom in to current user position */
+      const startPt = userLatLng || routeCoords[0];
+      map.setView([startPt.lat, startPt.lng], 18, { animate: true, duration: 1 });
+
+      /* Create GPS arrow marker at current position */
+      navMarker = L.marker([startPt.lat, startPt.lng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="nav-arrow-wrap"><div class="nav-arrow" id="nav-arrow-icon">▲</div></div>',
+          iconSize:   [36, 36],
+          iconAnchor: [18, 18],
+        }),
+        zIndexOffset: 2000,
+      }).addTo(map).bindPopup('<strong>📍 You are here</strong>');
+
+      /* ── GPS watch ── */
+      navWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const acc = pos.coords.accuracy;      // metres
+          const hdg = pos.coords.heading;       // degrees or null
+
+          /* ── Move the marker ── */
+          navMarker.setLatLng([lat, lng]);
+
+          /* ── Lock map to marker instantly ── */
+          map.setView([lat, lng], map.getZoom(), {
+            animate:     false,
+            noMoveStart: true,
+          });
+
+          /* ── Arrow rotation: prefer GPS heading; fall back to bearing from prev fix ── */
+          let bearing = hdg;   // null if stationary or not available
+          if ((bearing === null || isNaN(bearing)) && prevNavLatLng) {
+            bearing = calcBearing(prevNavLatLng, { lat, lng });
+          }
+          if (bearing !== null && !isNaN(bearing)) {
+            const arrowEl = document.getElementById('nav-arrow-icon');
+            if (arrowEl) arrowEl.style.transform = `rotate(${bearing}deg)`;
+          }
+          prevNavLatLng = { lat, lng };
+
+          /* ── Progress: find nearest point on route ── */
+          const { index: nearIdx, distToRoute } = nearestRoutePoint(lat, lng);
+          const coveredDist  = distAlongRoute(nearIdx);
+          const remainDist   = Math.max(0, navTotalDist - coveredDist);
+          const progress     = Math.min(coveredDist / navTotalDist, 1);
+          const remainSecs   = totalRouteSecs * (1 - progress);
+
+          /* ── Update UI ── */
+          setCardValue('eta-val', formatETA(Math.max(0, remainSecs)), 'card-time');
+          document.getElementById('nav-progress-bar').style.width = (progress * 100).toFixed(1) + '%';
+          document.getElementById('nav-badge-text').textContent =
+            `📍 ${formatDist(remainDist)} remaining · ±${Math.round(acc)} m`;
+
+          /* ── Arrived check: within 40 m of destination ── */
+          const distToDest = haversine({ lat, lng }, { lat: destLat, lng: destLng });
+          if (distToDest < 40) {
+            navigator.geolocation.clearWatch(navWatchId);
+            navWatchId   = null;
+            isNavigating = false;
+
+            setCardValue('eta-val', 'Arrived!', 'card-time');
+            setStatus('🏁 You have arrived!', true);
+            document.getElementById('nav-badge-text').textContent = '🏁 Arrived at destination!';
+            document.getElementById('nav-progress-bar').style.width = '100%';
+            showToast('🏁 You have arrived at ' + destName + '!');
+            if (destMarker) destMarker.openPopup();
+          }
+        },
+        (err) => {
+          /* GPS error handler */
+          let msg = 'GPS error.';
+          if (err.code === 1) msg = '🚫 Location access denied. Please allow GPS in browser settings.';
+          else if (err.code === 2) msg = '📡 GPS signal unavailable. Move to an open area.';
+          else if (err.code === 3) msg = '⏱ GPS timed out. Please try again.';
+          setStatus(msg, false, true);
+          showToast(msg);
+        },
+        {
+          enableHighAccuracy: true,   // use GPS chip
+          maximumAge:         0,      // always fresh fix
+          timeout:            15000,  // 15 s per update
+        }
+      );
+    }
+
+    /* ═══════════════════════════════════════════
+       CONTROLS
+    ═══════════════════════════════════════════ */
+    function recalculate() {
+      if (!userLatLng) return;
+
+      /* Stop any active GPS watch first */
+      if (navWatchId !== null) { navigator.geolocation.clearWatch(navWatchId); navWatchId = null; }
+      isNavigating  = false;
+      prevNavLatLng = null;
+      if (navMarker) { map.removeLayer(navMarker); navMarker = null; }
+      routeCoords  = [];
+      navTotalDist = 0;
+
+      /* Reset Start Navigation button */
+      const btn = document.getElementById('start-nav-btn');
+      btn.disabled  = true;
+      btn.classList.remove('navigating');
+      btn.innerHTML = '<span>🧭</span> Start Navigation';
+      document.getElementById('nav-badge').classList.remove('active');
+      document.getElementById('nav-progress-wrap').classList.remove('active');
+      document.getElementById('nav-progress-bar').style.width = '0%';
+
+      setStatus('Recalculating…', false);
+      document.getElementById('directions-list').innerHTML =
+        '<div class="steps-placeholder">Fetching fresh route…</div>';
+      calculateRoute(userLatLng.lat, userLatLng.lng);
+      showToast('🔄 Recalculating route…');
+    }
+
+    function openInGoogleMaps() {
+      const origin = userLatLng ? `${userLatLng.lat},${userLatLng.lng}` : '';
+      const url = `https://www.google.com/maps/dir/?api=1` +
+                  (origin ? `&origin=${origin}` : '') +
+                  `&destination=${destLat},${destLng}&travelmode=driving`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ═══════════════════════════════════════════
+       UI HELPERS
+    ═══════════════════════════════════════════ */
+    function setStatus(text, ok, err) {
+      document.getElementById('status-text').textContent = text;
+      const dot = document.getElementById('status-dot');
+      dot.className = ok ? 'ready' : (err ? 'error' : '');
+    }
+
+    function setCardValue(valId, text, cardId) {
+      const el = document.getElementById(valId);
+      const card = document.getElementById(cardId);
+      el.textContent = text;
+      el.classList.add('ready');
+      card.classList.add('loaded');
+    }
+
+    function setLoadingMsg(msg) { document.getElementById('loading-msg').textContent = msg; }
+
+    function hideLoading() {
+      const ol = document.getElementById('loading-overlay');
+      ol.classList.add('fade-out');
+      setTimeout(() => ol.style.display = 'none', 600);
+    }
+
+    function showError(msg) {
+      document.getElementById('loading-overlay').style.display = 'none';
+      document.getElementById('error-msg').innerHTML = msg;
+      document.getElementById('error-overlay').classList.add('active');
+    }
+
+    function showToast(msg) {
+      const area  = document.getElementById('toast-area');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      area.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 350);
+      }, 4000);
+    }
+
+    /* ═══════════════════════════════════════════
+       BOOT — get location then init map
+    ═══════════════════════════════════════════ */
+    async function boot() {
+      if (isNaN(destLat) || isNaN(destLng)) return;
+
+      setLoadingMsg('Detecting your location…');
+
+      let uLat, uLng;
+
+      // 1) Try browser GPS
+      try {
+        const pos = await new Promise((resolve, reject) =>
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 12000,
+          })
+        );
+        uLat = pos.coords.latitude;
+        uLng = pos.coords.longitude;
+      } catch {
+        // 2) Fallback: IP geolocation (free, no key)
+        setLoadingMsg('GPS unavailable — trying IP location…');
+        try {
+          const res  = await fetch('https://ipapi.co/json/');
+          const data = await res.json();
+          if (data.latitude && data.longitude) {
+            uLat = data.latitude;
+            uLng = data.longitude;
+            showToast('📍 Location estimated from IP — may not be precise.');
+          } else throw new Error();
+        } catch {
+          showError('Could not detect your location.<br>Please allow location access in your browser and try again.');
+          return;
+        }
+      }
+
+      setLoadingMsg('Loading map…');
+      initMap(uLat, uLng);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

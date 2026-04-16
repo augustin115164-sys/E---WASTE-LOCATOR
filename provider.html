@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facility Provider - eLocate</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav id="navbar" style="background: var(--nav-bg); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: var(--nav-h);">
+    <div class="nav-inner" style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+      <div class="nav-left">
+        <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px; font-weight:800; text-transform:lowercase; letter-spacing:-1px; text-decoration: none;">
+          <div class="logo-circle" style="width:36px;height:36px;font-size:1.1rem;display:flex;align-items:center;justify-content:center;background:var(--accent-grad);border-radius:50%;color:#fff">&#x267B;&#xFE0E;</div>
+          <span style="font-family:var(--font-display);font-size:1.5rem;color:var(--text-main)">e<span class="logo-accent" style="background:var(--accent-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">locate.</span></span>
+        </a>
+      </div>
+      <div class="nav-right">
+        <ul class="nav-links" style="list-style:none; display:flex;">
+          <li><a href="index.html" class="nav-link" style="text-decoration:none; color:var(--text-main); font-weight:600;">← Back to Home</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main style="min-height: calc(100vh - var(--nav-h)); padding-top: 20px;">
+  <!-- ═══════════════════ PROVIDER DASHBOARD ═══════════════════ -->
+  <section id="provider-dashboard" class="hidden provider-dashboard">
+
+    <!-- Dashboard Top Bar -->
+    <div class="pdash-topbar">
+      <div class="container pdash-topbar-inner">
+        <div class="pdash-topbar-left">
+          <div class="pdash-logo-wrap">
+            <div class="logo-circle" style="width:36px;height:36px;font-size:1.1rem;">&#x267B;&#xFE0E;</div>
+            <span style="font-family:var(--font-display);font-weight:800;font-size:1.1rem;">e<span style="background:var(--accent-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent">locate.</span></span>
+          </div>
+          <div class="pdash-sep"></div>
+          <div>
+            <div class="pdash-facility-name" id="pdash-facility-name">My Facility</div>
+            <span id="pdash-verified-badge" class="req-status status-pending" style="font-size:0.7rem">⏳ Pending Verification</span>
+          </div>
+        </div>
+        <div class="pdash-topbar-right">
+          <div class="pdash-accept-wrap">
+            <span class="pdash-accept-label">Accept Bookings</span>
+            <label class="toggle-switch" style="vertical-align:middle">
+              <input type="checkbox" id="pdash-accept-toggle" checked onchange="providerToggleAccept()">
+              <span class="slider round"></span>
+            </label>
+          </div>
+          <button class="pdash-notif-btn" id="pdash-notif-btn" onclick="providerShowNotifs()" title="Notifications">
+            🔔 <span class="pdash-notif-count hidden" id="pdash-notif-count">0</span>
+          </button>
+          <button class="btn btn-outline btn-sm" id="provider-logout-btn">🚪 Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Body -->
+    <div class="pdash-body">
+      <!-- Sidebar Nav -->
+      <nav class="pdash-sidenav">
+        <button class="pdash-nav-item active" data-pane="overview" onclick="providerSwitchPane('overview',this)">
+          <span>📊</span> Overview
+        </button>
+        <button class="pdash-nav-item" data-pane="bookings" onclick="providerSwitchPane('bookings',this)">
+          <span>📋</span> Bookings
+        </button>
+        <button class="pdash-nav-item" data-pane="analytics" onclick="providerSwitchPane('analytics',this)">
+          <span>📈</span> Analytics
+        </button>
+        <button class="pdash-nav-item" data-pane="profile" onclick="providerSwitchPane('profile',this)">
+          <span>⚙️</span> Profile
+        </button>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="pdash-main">
+
+        <!-- ── OVERVIEW PANE ── -->
+        <div class="pdash-pane active" id="pane-overview">
+          <h2 class="pdash-section-title" id="pdash-greeting">Good Evening 👋</h2>
+
+          <!-- Stats -->
+          <div class="pdash-stats-row">
+            <div class="pdash-stat-card">
+              <div class="pdash-stat-num" id="ps-total">0</div>
+              <div class="pdash-stat-label">Total Bookings</div>
+            </div>
+            <div class="pdash-stat-card">
+              <div class="pdash-stat-num" id="ps-pending" style="color:#f59e0b">0</div>
+              <div class="pdash-stat-label">Pending</div>
+            </div>
+            <div class="pdash-stat-card">
+              <div class="pdash-stat-num" id="ps-confirmed" style="color:#38bdf8">0</div>
+              <div class="pdash-stat-label">Confirmed</div>
+            </div>
+            <div class="pdash-stat-card">
+              <div class="pdash-stat-num" id="ps-completed" style="color:#10b981">0</div>
+              <div class="pdash-stat-label">Completed</div>
+            </div>
+            <div class="pdash-stat-card">
+              <div class="pdash-stat-num" id="ps-kg">0</div>
+              <div class="pdash-stat-label">kg Recycled</div>
+            </div>
+            <div class="pdash-stat-card">
+              <div class="pdash-stat-num" id="ps-co2">0</div>
+              <div class="pdash-stat-label">kg CO₂ Saved</div>
+            </div>
+          </div>
+
+          <!-- Recent requests -->
+          <h3 class="pdash-subsection-title">Recent Booking Requests</h3>
+          <div id="pdash-recent-list"></div>
+        </div>
+
+        <!-- ── BOOKINGS PANE ── -->
+        <div class="pdash-pane" id="pane-bookings">
+          <h2 class="pdash-section-title">Booking Requests</h2>
+
+          <div class="pdash-bookings-toolbar">
+            <div class="pdash-filter-tabs" id="pdash-filter-tabs">
+              <button class="pdash-filter-tab active" data-f="all" onclick="providerFilterTab('all',this)">All</button>
+              <button class="pdash-filter-tab" data-f="pending" onclick="providerFilterTab('pending',this)">Pending</button>
+              <button class="pdash-filter-tab" data-f="confirmed" onclick="providerFilterTab('confirmed',this)">Confirmed</button>
+              <button class="pdash-filter-tab" data-f="completed" onclick="providerFilterTab('completed',this)">Completed</button>
+              <button class="pdash-filter-tab" data-f="cancelled" onclick="providerFilterTab('cancelled',this)">Cancelled</button>
+            </div>
+            <input type="text" class="form-control pdash-search" placeholder="🔍 Search booking ID or name…" oninput="providerSearchBookings(this.value)" style="max-width:220px;"/>
+          </div>
+
+          <div class="pdash-table-wrap">
+            <table class="pdash-table">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Customer</th>
+                  <th>Category</th>
+                  <th>Service</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pdash-bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── ANALYTICS PANE ── -->
+        <div class="pdash-pane" id="pane-analytics">
+          <h2 class="pdash-section-title">Analytics</h2>
+          <div class="pdash-charts-grid">
+            <div class="pdash-chart-card">
+              <div class="pdash-chart-title">Bookings per Week</div>
+              <canvas id="pc-weekly" height="220"></canvas>
+            </div>
+            <div class="pdash-chart-card">
+              <div class="pdash-chart-title">Category Breakdown</div>
+              <canvas id="pc-category" height="220"></canvas>
+            </div>
+            <div class="pdash-chart-card">
+              <div class="pdash-chart-title">Drop-Off vs Pickup</div>
+              <canvas id="pc-service" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PROFILE PANE ── -->
+        <div class="pdash-pane" id="pane-profile">
+          <h2 class="pdash-section-title">Facility Profile</h2>
+          <div class="pdash-profile-actions">
+            <button class="btn btn-primary btn-sm" onclick="providerSaveProfile()">💾 Save Changes</button>
+            <button class="btn btn-outline btn-sm" id="pdash-active-toggle-btn" onclick="providerToggleActive()">🔴 Deactivate Listing</button>
+            <button class="btn btn-outline btn-sm" onclick="providerPreview()">👁 Public Preview</button>
+          </div>
+
+          <div class="pdash-profile-grid">
+            <div class="form-section">
+              <h4 class="section-heading">Business Info</h4>
+              <div class="form-row">
+                <div class="form-group"><label>Company Name</label><input type="text" class="form-control" id="pp-company"/></div>
+                <div class="form-group"><label>Owner / Contact</label><input type="text" class="form-control" id="pp-owner"/></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>Email</label><input type="email" class="form-control" id="pp-email"/></div>
+                <div class="form-group"><label>Phone</label><input type="tel" class="form-control" id="pp-phone"/></div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h4 class="section-heading">Facility Details</h4>
+              <div class="form-group"><label>Address</label><input type="text" class="form-control" id="pp-address"/></div>
+              <div class="form-row">
+                <div class="form-group"><label>City</label><input type="text" class="form-control" id="pp-city"/></div>
+                <div class="form-group"><label>State</label><input type="text" class="form-control" id="pp-state"/></div>
+                <div class="form-group"><label>Pincode</label><input type="text" class="form-control" id="pp-pin"/></div>
+              </div>
+              <div class="form-group"><label>Description</label><textarea class="form-control" id="pp-desc" rows="3" maxlength="300"></textarea></div>
+            </div>
+            <div class="form-section">
+              <h4 class="section-heading">Operating Hours</h4>
+              <div class="form-row">
+                <div class="form-group"><label>Opens</label><input type="time" class="form-control" id="pp-open" value="09:00"/></div>
+                <div class="form-group"><label>Closes</label><input type="time" class="form-control" id="pp-close" value="18:00"/></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- ═══ Reschedule Modal ═══ -->
+  <div class="modal-overlay" id="pdash-reschedule-overlay">
+    <div class="modal-content" style="max-width:420px;text-align:left">
+      <button class="modal-close" onclick="document.getElementById('pdash-reschedule-overlay').classList.remove('active')">×</button>
+      <h3 class="modal-title" style="text-align:left;font-size:1.4rem;margin-bottom:1rem">Reschedule Booking</h3>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem">Booking: <strong id="pdash-rs-bid">—</strong></p>
+      <div class="form-row">
+        <div class="form-group"><label>New Date</label><input type="date" class="form-control" id="pdash-rs-date"/></div>
+        <div class="form-group"><label>New Time Slot</label>
+          <select class="form-control" id="pdash-rs-slot">
+            <option>Morning (9AM–12PM)</option>
+            <option>Afternoon (12PM–3PM)</option>
+            <option>Evening (3PM–6PM)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="document.getElementById('pdash-reschedule-overlay').classList.remove('active')">Cancel</button>
+        <button class="btn btn-primary btn-sm" style="flex:1" onclick="providerConfirmReschedule()">Reschedule & Notify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Cancel Reason Modal ═══ -->
+  <div class="modal-overlay" id="pdash-cancel-overlay">
+    <div class="modal-content" style="max-width:420px;text-align:left">
+      <button class="modal-close" onclick="document.getElementById('pdash-cancel-overlay').classList.remove('active')">×</button>
+      <h3 class="modal-title" style="text-align:left;font-size:1.4rem;margin-bottom:0.5rem">Cancel Booking</h3>
+      <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1rem">Select a reason to notify the customer:</p>
+      <div id="pdash-reason-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:1rem"></div>
+      <div class="form-group hidden" id="pdash-other-wrap">
+        <label>Please specify</label>
+        <textarea class="form-control" id="pdash-other-reason" rows="2" placeholder="Enter reason…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="document.getElementById('pdash-cancel-overlay').classList.remove('active')">Back</button>
+        <button class="btn btn-sm" style="flex:1;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171" onclick="providerConfirmCancel()">Cancel & Notify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Public Preview Modal ═══ -->
+  <div class="modal-overlay" id="pdash-preview-overlay">
+    <div class="modal-content" style="max-width:560px;text-align:left;padding:0;overflow:hidden">
+      <button class="modal-close" style="top:12px;right:12px" onclick="document.getElementById('pdash-preview-overlay').classList.remove('active')">×</button>
+      <div id="pdash-preview-content" style="padding:32px"></div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════ PROVIDER AUTH MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="provider-auth-modal">
+    <div class="modal-content provider-auth-content" style="max-width: 800px;">
+      <button class="modal-close" id="provider-auth-close" aria-label="Close Modal">&times;</button>
+      
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-provider-login">Login</button>
+        <button class="auth-tab" id="tab-provider-signup">Register as Provider</button>
+      </div>
+
+      <!-- Provider Login Form -->
+      <div class="auth-form-container" id="provider-login-container">
+        <h3 class="modal-title" style="margin-bottom: 20px; font-size: 1.6rem; text-align:center;">Provider Login</h3>
+        <form id="provider-login-form" class="booking-form" style="max-width: 400px; margin: 0 auto;">
+          <div class="form-group">
+            <label>Email or Mobile</label>
+            <input type="text" id="pl-email" class="form-control" required placeholder="Enter email or mobile" style="min-height: 44px;" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="pl-password" class="form-control" required placeholder="••••••••" style="min-height: 44px;" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 10px; min-height: 44px;">Login to Dashboard</button>
+          
+          <div class="auth-divider"><span>OR</span></div>
+          <button type="button" id="provider-google-btn" class="btn btn-outline" style="width: 100%; padding: 12px; margin-bottom: 10px;">
+             Google Sign-in
+          </button>
+          <button type="button" class="btn btn-outline" style="width: 100%; padding: 12px;">
+             Login with Mobile OTP
+          </button>
+        </form>
+      </div>
+
+      <!-- Provider Signup Form -->
+      <div class="auth-form-container hidden" id="provider-signup-container">
+        <h3 class="modal-title" style="margin-bottom: 20px; font-size: 1.6rem; text-align:center;">Join as a Service Partner</h3>
+        <p style="text-align:center; color:var(--text-muted); margin-bottom: 25px;">Become an authorized provider to receive collection requests directly from users.</p>
+        
+        <form id="provider-signup-form" class="booking-form provider-signup-grid">
+          <div class="form-section">
+            <h4 class="section-heading">Business Information</h4>
+            <div class="form-group">
+              <label>Company / Provider Name *</label>
+              <input type="text" id="ps-company" class="form-control" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Contact Person *</label>
+                <input type="text" id="ps-owner" class="form-control" required style="min-height: 44px;" />
+              </div>
+              <div class="form-group">
+                <label>Mobile Number *</label>
+                <input type="tel" id="ps-mobile" class="form-control" required style="min-height: 44px;" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Business Email *</label>
+                <input type="email" id="ps-email" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Website (Optional)</label>
+                <input type="url" id="ps-website" class="form-control" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Password *</label>
+                <input type="password" id="ps-password" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Confirm Password *</label>
+                <input type="password" id="ps-confirm" class="form-control" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="section-heading">Service Details</h4>
+            <div class="form-group">
+              <label>Provider Type *</label>
+              <select id="ps-type" class="form-control" required>
+                <option value="authorized recycler">Authorized Recycler</option>
+                <option value="collection center">Collection Center</option>
+                <option value="pickup partner">Pickup Partner</option>
+                <option value="refurbisher">Refurbisher</option>
+                <option value="dismantler">Dismantler</option>
+                <option value="repair and recovery partner">Repair and Recovery Partner</option>
+                <option value="ngo">NGO / Awareness Partner</option>
+                <option value="corporate service">Corporate E-Waste Service</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Registration/License No. *</label>
+                <input type="text" id="ps-license" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>GST / Business ID (Optional)</label>
+                <input type="text" id="ps-gst" class="form-control" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Address *</label>
+              <input type="text" id="ps-address" class="form-control" required />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>City *</label>
+                <input type="text" id="ps-city" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>State *</label>
+                <input type="text" id="ps-state" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Pincode *</label>
+                <input type="text" id="ps-pincode" class="form-control" required />
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label>Service Area / Zone *</label>
+              <input type="text" id="ps-zone" class="form-control" placeholder="E.g. Mumbai, Andheri East, 10km radius" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group checkbox-group">
+                <label><input type="checkbox" id="ps-pickup" checked /> Pickup Available</label>
+              </div>
+              <div class="form-group checkbox-group">
+                <label><input type="checkbox" id="ps-dropoff" checked /> Drop-off Available</label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Accepted Categories (Hold Ctrl/Cmd to select multiple) *</label>
+              <select id="ps-categories" class="form-control" multiple required style="height: 80px;">
+                <option value="mobile">Mobiles & Tablets</option>
+                <option value="computer">Computers & Laptops</option>
+                <option value="tv">TVs & Monitors</option>
+                <option value="appliance">Home Appliances</option>
+                <option value="battery">Batteries</option>
+                <option value="other">Accessories & Cables</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Operating Days</label>
+                <input type="text" id="ps-days" class="form-control" placeholder="Mon-Sat" required />
+              </div>
+              <div class="form-group">
+                <label>Operating Hours</label>
+                <input type="text" id="ps-hours" class="form-control" placeholder="9 AM - 6 PM" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section full-width">
+            <h4 class="section-heading">Verification & Profile</h4>
+            <div class="form-group">
+              <label>Short Company Description</label>
+              <textarea id="ps-desc" class="form-control" rows="2" placeholder="Tell users about your eco-friendly processes..."></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Upload Logo (Optional)</label>
+                <input type="file" id="ps-logo" class="form-control" accept="image/*" />
+              </div>
+              <div class="form-group">
+                <label>Upload Authorization Certificate *</label>
+                <input type="file" id="ps-cert" class="form-control" accept=".pdf,image/*" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="full-width" style="margin-top: 15px;">
+            <button type="submit" class="btn btn-primary" id="provider-submit-btn" style="width: 100%; padding: 14px;">Submit Registration</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  </main>
+  
+  <div id="toast-container" class="toast-container"></div>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="provider.js"></script>
+</body>
+</html>

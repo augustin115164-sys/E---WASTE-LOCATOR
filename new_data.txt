@@ -1,0 +1,492 @@
+1|Earth Sense Recycle Private Limited|Chengalpattu|9840003000|info@earthsense.org
+2|Sez Recycling|Chengalpattu|9884400555|akshay@sezrecycling.com
+3|Aor Worldwide India Pvt Ltd|Chennai|9789999052|jkumar@aorworldwide.com
+4|E Cycle Solutions Private Limited|Chennai|9940337786|vijaymarshankar@ecyclecomputers.in
+5|Rexcates|Chennai|9884944555|gnsharad@rexcates.in
+6|Green E-Waste Pvt Ltd|Chennai|9840933113|greenewasteindia@gmail.com
+7|ASM Era Recycler|Chennai|9841071286|skpmetals7@gmail.com
+8|Green Era Recyclers|Coimbatore|9843075571|praser@thegreenera.in
+9|Technazars E-cyclers Private Limited|Coimbatore|9003491034|technazarsec@gmail.com
+10|Kuttalam E Waste Management & Recycling Pvt.|Kancheepuram|7299917239|dustmanmr@gmail.com
+11|Tes-Amm (India) Private Limited|Kancheepuram|9500064318|dinesh.r@tes-amm.net
+12|MTC E-Waste Recycling Private Limited|Kancheepuram|9597085611|epr@mtcgroup.in
+13|Sai Sri Waste Management Pvt Ltd|Namakkal|9942429447|saisriwaste@gmail.com
+14|Asian Eco Green Private Limited|Sivagangai|9840016229|ismail@asianecogreen.com
+15|Jeeva Waste Recycling Private Limited-E-Waste|Tirunelveli|9176066706|jeevawaste@outlook.com
+16|Sri Angalaparameshwari Industries|Tiruppur|8148200001|vijaii1905@gmail.com
+17|Green World Recyclers|Tiruvallur|9500038861|greenworldrecyclers123@gmail.com
+18|Victory Recovery Recycle Technologies India Private Limited|Tiruvallur|9941911326|ravimangalam@victoryrecovery.in
+19|Virogreen India Private Limited|Tiruvallur|9940648444|jayanthi@virogreen.in
+20|CS Mithra E Waste Management|Tiruvallur|9941883084|csmithraewaste@gmail.com
+21|Gracy Eco Traders|Tiruvallur|9941772297|gracyeco2016@gmail.com
+22|Hiflo Global Green Solutions Pvt Ltd|Tiruvallur|9884568658|greenhiflo@gmail.com
+23|Abishek Autotronics Recyclers Private Limited|Tiruvallur|9150970790|askabi@yahoo.com
+24|GMT Alloys Unit II|Tiruvallur|9840866993|gmtalloys@yahoo.co.in
+25|Spectra Recyclers Private Limited|Tiruvallur|9003555547|spectrarecyclersprivatelimited@gmail.com
+26|Anthony Traders|Tiruvallur|9941868780|anthonytraders@yahoo.com
+27|Jadg India E Waste Recycles Pvt Ltd|Tiruvallur|9840197071|jadgewaste@gmail.com
+28|Jacsgreen Recycling Private Limited|Tiruvannamalai|9787756090|jp@jacsgreen.com
+29|Cynosure Recycling Private Limited|Tiruvannamalai|9840620257|info@cynosurerecycling.com
+30|Terionix Recycling Private Limited-Formerly Willys Enterprises|Vellore|9443623631|sadhu_cmc@yahoo.com
+31|POCL Enterprises Ltd|Chengalpattu|9884305819|db@pocl.in
+32|Emaar Lead Company Private Limited|Coimbatore|8695735597|emaarlead@gmail.com
+33|KMR Metal Mart|Coimbatore|0422239565|kmrmetalmart@gmail.com
+34|Universal Iron Traders|Coimbatore|9894472278|anwerdn@gmail.com
+35|S.V.M.A Alloys|Dindigul|9442535252|svmaalloys9@gmail.com
+36|Metstar Industries Private Limited|Erode|9095276666|metstar33@gmail.com
+37|Jayachandran Alloys Pvt Ltd|Erode|9994388843|pradeep@jcalloys.com
+38|Pondy Oxides and Chemicals Limited|Kancheepuram|9884221421|ashish@pocl.co.in
+39|Global Lead Alloys|Krishnagiri|9342277779|gla_bargur@yahoo.com
+40|Prakash Alloys Industries|Pudukkottai|9443113136|Prakaashalloys@gmail.com
+41|Power Tech Industries|Pudukkottai|9842423709|seeniaarabi@gmail.com
+42|Subhraa Metals Private Limited|Ranipet|9443104041|smpllead@yahoo.com
+43|Sither Metal Industry|Thoothukudi|9443477944|sithermetalindustry@gmail.com
+44|Trichy Metals and Alloys Private Limited|Tiruchirappalli|9894069996|trichymetals@yahoo.com
+45|Sri Chamundeeswari Metals|Tiruchirappalli|9442739213|chammetals@gmail.com
+46|Southern Power Industries|Tiruvallur|9500038861|southernpowerind@gmail.com
+47|Sabhari Smelters Pvt Ltd|Tiruvallur|9840783903|md@sabharismelters.com
+48|GMT Alloys|Tiruvallur|9840899766|gmtalloys@yahoo.co.in
+49|Fine Lead Technology|Tiruvallur|9840791779|ceo@theagarwalgroup.in
+50|Jain Resource Recycling Private Limited (Unit I & II)|Tiruvallur|7800543223|ppc2.u2@jainmetalgroup.com
+51|EL Tech Power System Pvt Ltd|Tiruvallur|9941419193|eltechps@gmail.com
+52|Promptek Metal Alloys & Refining Corporation|Tiruvallur|9841272224|sales@pmarc.co.in
+53|MTC Industries|Nellore|+918309746855|makethecircuitindustries@gmail.com
+54|Insignia Labs Tech Pvt Ltd|Vijayawada|+919963430404|insignialabs@gmail.com
+55|Sri PCB Creations|Vijayawada|+919848552258|sripcbcreations@yahoo.com
+56|Nature Tec|Vijayawada|+918886051234|info@naturetec.in
+57|Coastal Cartons (P) Ltd|Visakhapatnam|+918912517244|coastalcartons@gmail.com
+58|Maruthi Lights|Vijayawada|+919246471777|maruthilights@gmail.com
+59|Sri Auto Systems|Vijayawada|+918662555777|srautosystems@rediffmail.com
+60|Kalpana Prints|Vijayawada|+918662473456|kalpanaprints@gmail.com
+61|Yuvaraj Electronics|Vijayawada|+919849251631|yuvaraj_ele@yahoo.co.in
+62|JVS Computer Center|Kakinada|+918842373737|jvskakinada@gmail.com
+63|Sujitha Ads|Guntur|+919848123456|sujithaads@gmail.com
+64|Dharranne Adds|Guntur|+919246412345|dharranne@gmail.com
+65|Sulakshana Circuits Ltd|Andhra Pradesh|+919866194011|information@sclpcb.com
+66|Metro Electronics|Visakhapatnam|+918912561234|metroele@gmail.com
+67|Aakash Electronics|Visakhapatnam|+918912701122|aakashele@yahoo.com
+68|Design Solutions|Visakhapatnam|+917013212345|designsol@gmail.com
+69|EPS Services|Visakhapatnam|+919989054321|eps_vsp@gmail.com
+70|SP India LED Company|Vijayawada|+919502166778|spledindia@gmail.com
+71|Future Ecotonics|Vijayawada|+918666644222|futureeco@gmail.com
+72|Patton Balaji Tanks|Visakhapatnam|+918912754321|pattonbalaji@gmail.com
+73|Sape Plastics Products|Visakhapatnam|+918912511122|sapeplastics@gmail.com
+74|Yadu Cables|Visakhapatnam|+918912577788|yaducables@gmail.com
+75|Sree Industries|Visakhapatnam|+918912518899|sreeind@gmail.com
+76|Triton Paints|Visakhapatnam|+918912533344|tritonpaints@gmail.com
+77|Ambuja Paints Ltd|Visakhapatnam|+918912514455|ambujapaints@gmail.com
+78|Asian Copies Patna Hari Om Sales & Services, Jagtarni Tower, Jamal Road|Bihar||
+79|Asus India Pvt. Ltd.|Bihar||
+80|Beetel Teletech Ltd.|Bihar||
+81|Carrier Media India P. Ltd.|Bihar||
+82|Carrier Media India P. Ltd.|Bihar||
+83|Warehouses Patna Acer India Pvt. Ltd., C/o Relay Express Pvt. Ltd., E-1, RPG Colony, Jakariapur, Besides Krishna|Bihar||
+84|Mahaarana Industries Pvt.|LtdAhmedabad||info.mahaarana@gmail.com
+85|Gujarat Green Recycling|Sanand||gujartgreenrecycling@gmail.com
+86|Mangalam ECS Environment|Dholka||hardik.mandora@ecscorporation.com
+87|Technogreen Recycling|Sanand||technogreenrecycling123@gmail.com
+88|Green Cube Recycling|Sanand||info@greencuberecycling.com
+89|E-Front Line Recycling|Bharuch||itdisposal@e-frontline.com
+90|Kalpana E-Recyclers|Ahmedabad||kalpana.erecycle@gmail.com
+91|E-Ali Recyclers|Ahmedabad||eali_recyclers@gmail.com
+92|Prithvi Eco Services|Vadodara||prithvi_eco@yahoo.com
+93|Vibrant Recycling Pvt|LtdSurat||vibrant_recycle@gmail.com
+94|Shakti E-Waste|ManagementMehsana||shakti_ewaste@outlook.com
+95|Kutch E-Recycling Hub|Mundra||kutch_ew@gmail.com
+96|Eco-India Recycling|Bharuch||ecoindia_vapi@gmail.com
+97|Surat E-Waste Collectors|Surat||surat_ew@yahoo.com
+98|Diamond City Recyclers|Surat||diamond_recycle@gmail.com
+99|Rajkot E-Waste Solutions|Rajkot||rajkot_recycle@gmail.com
+100|Bhavnagar Scrap Hub|Bhavnagar||bhav_scrap@outlook.com
+101|Gandhinagar Enviro Care|Gandhinagar||gn_enviro@gmail.com
+102|Jamnagar Recycling Point|Jamnagar||jam_recycle@yahoo.com
+103|Morbi Ceramics E-Waste|Morbi||morbi_ew@gmail.com
+104|Anand Enviro Recyclers|Anand||anand_recycle@outlook.com
+105|Vapi Industrial|RecyclersVapi||vapi_ind_recycle@gmail.com
+106|Panchmahal Green Tech|Panchmahal||p_greentech@gmail.com
+107|Banaskantha E-Waste Unit|Banaskantha||bk_ewaste@gmail.com
+108|Junagadh Recyclers|Junagadh||jun_recycle@outlook.com
+109|Arihant E Recycling Pvt Ltd|Maharashtra||
+110|dt: 01/11/2018|Maharashtra|9820350406|2023info@arihantinfo.com9820350406
+111|Eco-Recycling Ltd.|Maharashtra||
+112|dt: 15/04/2019|Maharashtra||inspection@ecoreco.co
+113|3|Maharashtra||
+114|E-Incarnation Recycling Pvt. Ltd. Plot No. J-56|Maharashtra||
+115|dt: 01/11/2021|Maharashtra||info@e-
+116|4|Maharashtra||
+117|Evergreen Recyclekaro India Pvt. Ltd.|Maharashtra||rajesh@recyclekaro.co
+118|5|Maharashtra||
+119|Hi-Tech Recycling (I) Pvt. Ltd|Maharashtra||
+120|dt: 28/12/2020|Maharashtra||manish@hitechrecyclin
+121|6|Maharashtra||
+122|Justdispose Recycling Pvt Ltd. (Unit-II)|Maharashtra||
+123|dt: 12/05/2021|Maharashtra||hemant@justdispose.c
+124|7|Maharashtra||
+125|Pranam Enterprises|Maharashtra||
+126|dt: 05/02/2018|Maharashtra||pranamenterprises@ya
+127|8|Maharashtra||
+128|Techeco E-Waste Namo LLP|Maharashtra||
+129|dt: 11/11/2019|Maharashtra||techeco123@gmail.co
+130|9|Maharashtra||
+131|Threco Recycling LLP|Maharashtra||
+132|dt: 23/02/2021|Maharashtra|9820622802|karan@threco.com
+133|WE-The Recycling Company|Maharashtra||
+134|dt: 07/09/2022|Maharashtra|7718824575|payalc25@gmail.com7718824575
+135|ECO Friend Industries|Maharashtra||
+136|240|Maharashtra||
+137|MPCB/RO(HQ)/HSMD/Autho/22/EW-|Maharashtra||
+138|dt: 20/06/2022|Maharashtra||ingle.mamata@raoagro
+139|List of Authorized E-waste Dismantlers & Recyclers|Maharashtra||
+140|A. S. ENTERPRISES|Maharashtra||
+141|dt: 12/05/2021|Maharashtra||as.enterprises9090@g
+142|AG Enterprises|Maharashtra|9822783051|agpune57@gmail.com9822783051
+143|Alfa Trading Co.|Maharashtra||
+144|dt: 23/06/2021|Maharashtra||alfatradingcomp@gmai
+145|15|Maharashtra|1807000002|
+146|Aman Trading Co.|Maharashtra|1807000002|aqtanveer11@gmail.co
+147|16|Maharashtra||
+148|Ambar Enterprises|Maharashtra||
+149|dt: 04/12/2018|Maharashtra||ambarent028@gmail.c
+150|17|Maharashtra|1810000002|
+151|Amiable Electroning Pvt. Ltd.|Maharashtra|1810000002|vipul.g@electronicsbaz
+152|18|Maharashtra||
+153|Anand Computer System|Maharashtra||
+154|dt: 22/10/2021|Maharashtra|9371015373|
+155|Ancus India Reprocessing Pvt. Ltd.|Maharashtra||
+156|dt: 16/03/2021|Maharashtra|9594285656|28-02-2026ancusindia@gmail.com9594285656
+157|Aqsa Stamping|Maharashtra||
+158|dt: 11/11/2020|Maharashtra||aqsastamping@rocket
+159|21|Maharashtra||
+160|ARSH RECYCLING PRIVATE LIMITED|Maharashtra||
+161|dt: 29/06/2021|Maharashtra||arshrecycling4@gmail.
+162|22|Maharashtra||
+163|Asquare Industrial Solutions|Maharashtra||
+164|dt: 21/07/2020|Maharashtra||asquare1516@gmail.co
+165|23|Maharashtra||
+166|Avis Technoways|Maharashtra||
+167|dt: 18/02/2020|Maharashtra||avis.tech@rediffmail.c
+168|----------------Page (1) Break----------------|Maharashtra||
+169|Baban Plastic|Maharashtra||
+170|dt: 30/04/2019|Maharashtra||acc.babanplastic@gma
+171|25|Maharashtra||
+172|Bharat E Waste Recycling Co.|Maharashtra||
+173|dt: 22/10/2021|Maharashtra||info@bharatewaste.co
+174|26|Maharashtra||
+175|Bhavesh Enterprises|Maharashtra||
+176|dt: 14/02/2020|Maharashtra||thoufise.11@gmail.co
+177|27|Maharashtra||
+178|BKE RECYCLING|Maharashtra||
+179|dt: 25/02/2022|Maharashtra|9764279786|
+180|Bombay Metal Works|Maharashtra||
+181|dt: 23/02/2021|Maharashtra||bombay.mw@gmail.co
+182|29|Maharashtra||
+183|Bombay Recyclers Pvt. Ltd.|Maharashtra||
+184|dt: 29/07/2019|Maharashtra||bombayrecyclers@gma
+185|30|Maharashtra||
+186|Bsqaure E-Waste Recyclers|Maharashtra||
+187|dt: 08/09/2020|Maharashtra||bdwadde501@gmail.c
+188|31|Maharashtra||
+189|CBS EWaste Recycling Industries|Maharashtra||
+190|dt: 31/03/2022|Maharashtra||ganesh_bwalunj@redif
+191|32|Maharashtra||
+192|Chaudhary Metal|Maharashtra||
+193|dt: 27/10/2021|Maharashtra||chaudharymatel123@g
+194|33|Maharashtra||
+195|Clean Tech|Maharashtra||
+196|dt: 19/11/2019|Maharashtra||aashoksing@gmail.co
+197|34|Maharashtra||
+198|Connect Info Solutions India Private Limited|Maharashtra||
+199|dt: 17/02/2022|Maharashtra||jayant@connectinfosol.
+200|35|Maharashtra||
+201|CPG Shell Mould & Casting|Maharashtra||
+202|dt: 02/12/2020|Maharashtra|9822777706|cpgshell@gmail.com9822777706
+203|E Clean E Green Recycling|Maharashtra||
+204|dt: 29/10/2021|Maharashtra||
+205|37|Maharashtra||
+206|Earth Sense Recycle Pvt. Ltd.|Maharashtra||
+207|dt: 03/11/2021|Maharashtra||ewastemumbai@earths
+208|38|Maharashtra||
+209|Eco Layer E-Waste Recycling|Maharashtra||
+210|dt: 14/11/2018|Maharashtra||nafeeshkhan35@gmail.
+211|39|Maharashtra||
+212|ECO RESET PRIVATE LIMITED|Maharashtra||
+213|dt: 30/03/2022|Maharashtra|7021819071|ecoreset41@gmail.com
+214|Eco Tantra LLP|Maharashtra|8981473653|richa@ecotantra.in8981473653
+215|Eco Tech Recycling|Maharashtra||
+216|dt: 05/01/2021|Maharashtra||saiprasad.anavkar@gm
+217|42|Maharashtra||
+218|Ecostar Recycling|Maharashtra||
+219|dt: 08/01/2021|Maharashtra||recyclingecostar@gmai
+220|43|Maharashtra||
+221|EMS Scrapo|Maharashtra||
+222|44|Maharashtra||
+223|Envirocare Recycling Pvt. Ltd.|Maharashtra||
+224|dt: 12/05/2021|Maharashtra||info@envirocareindia.c
+225|45|Maharashtra||
+226|Environment Experts|Maharashtra||
+227|dt: 28/07/2020|Maharashtra||abhi26mish@gmail.co
+228|46|Maharashtra||
+229|E-Recon Recycling Pvt. Ltd.|Maharashtra||
+230|dt: 29/10/2018|Maharashtra|9860579870|e.recon21@gmail.com9860579870
+231|E-Refine Corporation|Maharashtra||
+232|dt: 27/02/2019|Maharashtra||tapoffice15@gmail.co
+233|----------------Page (3) Break----------------|Maharashtra||
+234|E-Waste Global|Maharashtra||
+235|dt: 05/02/2018|Maharashtra|9833587530|ewastegbl@gmail.com
+236|E-Waste Mart|Maharashtra||
+237|dt: 25/10/2021|Maharashtra|8655113333|info@ewastemart.com
+238|GNG Electronics Pvt. Ltd.|Maharashtra||
+239|dt: 28/06/2021|Maharashtra|7667568801|
+240|Go Green Recycling|Maharashtra||
+241|52|Maharashtra||
+242|Green Enviro Services|Maharashtra||
+243|dt: 28/07/2020|Maharashtra||greenenviropune@gma
+244|53|Maharashtra||
+245|GREEN INDIA E-WASTE & RECYCLING OPC PVT.|Maharashtra||
+246|dt: 27/10/2021|Maharashtra|8080414447|info@gier.co.in
+247|Green IT Recycling Center Pvt Ltd|Maharashtra||
+248|dt: 01/09/2021|Maharashtra|9822356062|rth_raj@hotmail.com
+249|Green IT Recycling Centre Pvt. Ltd.|Maharashtra||
+250|dt: 18/02/2020|Maharashtra|9822356062|rth_raj@hotmail.com9822356062
+251|GREEN PLANET RECYCLING SOLUTIONS|Maharashtra||
+252|dt: 12/05/2021|Maharashtra|7666562225|info@greenrecycle.in
+253|Green Tech Solution Industries|Maharashtra||
+254|Dismantler 250|Maharashtra||
+255|dt: 22/01/2018|Maharashtra||gtsgroup.pune@gmail.
+256|58|Maharashtra||
+257|Green Valley E Waste Management Pvt Ltd|Maharashtra||
+258|dt: 03/03/2022|Maharashtra|9821021395|
+259|Greenscape Eco Management Private Limited|Maharashtra||
+260|dt: 24/12/2021|Maharashtra||rupesh@greenscape-
+261|----------------Page (4) Break----------------|Maharashtra||
+262|Hari Om Scrap Traders|Maharashtra||
+263|dt: 29/07/2019|Maharashtra||hariomscrap@gmail.co
+264|61|Maharashtra||
+265|Harshita Green Recyclers|Maharashtra||
+266|dt: 18/11/2019|Maharashtra||
+267|62|Maharashtra||indianscrapt@gmail.co
+268|Indian Scrap Traders|Maharashtra||indianscrapt@gmail.co
+269|63|Maharashtra||
+270|J Choudhary & Company|Maharashtra||
+271|dt: 22/02/2019|Maharashtra||jchoudharyandco@gm
+272|64|Maharashtra||
+273|J.S.Enterprises|Maharashtra||
+274|dt: 30/03/2022|Maharashtra||jsenterprises21@gmail.
+275|65|Maharashtra||
+276|JRS Recycling Solutions Pvt. Ltd.|Maharashtra||
+277|66|Maharashtra||
+278|Just Dispose Recycling Pvt. Ltd.|Maharashtra||
+279|dt: 24/05/2021|Maharashtra||hemant@justdispose.c
+280|67|Maharashtra||
+281|K. G. N. Traders|Maharashtra||
+282|dt: 12/04/2022|Maharashtra|9820484202|haider.rbt@gmail.com
+283|Kalawishwa Electrical|Maharashtra||
+284|dt: 25/02/2019|Maharashtra||sandeepgore11@yahoo
+285|69|Maharashtra||
+286|Kapila Enterprises|Maharashtra||
+287|dt: 11/11/2020|Maharashtra||
+288|70|Maharashtra|1807000001|
+289|Kohinoor E-Waste Recycling Pvt. Ltd. Gut No. 205/1 and|Maharashtra|1807000001|
+290|71|Maharashtra||
+291|KRISHNA METAL REFINERY|Maharashtra||
+292|dt: 24/12/2021|Maharashtra||krishnarefinery@gmail
+293|72|Maharashtra||
+294|Kuldeep E-Waste Disposals|Maharashtra||
+295|dt: 16/02/2022|Maharashtra|9850289885|sagarscrap@gmail.com
+296|Lilashana Sales|Maharashtra||
+297|dt:|Maharashtra||inglesales007@gmail.c
+298|74|Maharashtra||
+299|MAC FIX STATION|Maharashtra||
+300|dt: 17/02/2022|Maharashtra|8879765306|skasim11@gmail.com
+301|Mahalaxmi E- Recyclers Pvt. Ltd.Plot|Maharashtra||
+302|dt: 11/11/2020|Maharashtra||mpmehta_2000@yaho
+303|76|Maharashtra||
+304|Maharashtra Enterprises|Maharashtra||
+305|dt: 19/03/2019|Maharashtra||mahaenter22@gmail.c
+306|77|Maharashtra||
+307|Mahesh Traders|Maharashtra||
+308|dt: 19/03/2020|Maharashtra||maheshchetiwal11@g
+309|78|Maharashtra||
+310|Manihar Enterprises|Maharashtra||
+311|dt: 30/11/2019|Maharashtra||shamimmanihar7@gm
+312|79|Maharashtra||
+313|Manish Metal|Maharashtra||
+314|dt: 18/02/2022|Maharashtra||manish.metal5050@g
+315|80|Maharashtra||
+316|Map Trading Company|Maharashtra||
+317|dt: 28/07/2020|Maharashtra||abhi26mish@gmail.co
+318|81|Maharashtra||
+319|Masstech Recycling LLP|Maharashtra||
+320|dt: 11/08/2021|Maharashtra||bharatscrap07@gmail.
+321|82|Maharashtra||
+322|Mauli Metals|Maharashtra||
+323|dt: 21/09/2022|Maharashtra||
+324|83|Maharashtra||
+325|Mayra Corporation|Maharashtra||
+326|dt: 15/06/2022|Maharashtra||navnathsarwar@gmail.
+327|84|Maharashtra||
+328|Mukesh Metal|Maharashtra||
+329|dt: 23/01/2018|Maharashtra|9819893595|info@mukeshmetal.net9819893595
+330|Nagraj E-Waste Recycling|Maharashtra||
+331|dt: 03/03/2022|Maharashtra||nagrajewaste@gmail.c
+332|----------------Page (6) Break----------------|Maharashtra||
+333|National Traders|Maharashtra||
+334|dt: 29/05/2019|Maharashtra||national.autade@gmail
+335|87|Maharashtra||
+336|Navkar Recycling|Maharashtra||
+337|dt: 18/11/2019|Maharashtra||recycling.navkar@gma
+338|88|Maharashtra||
+339|New Ecotech Recycling|Maharashtra||
+340|dt: 03/03/2022|Maharashtra|9096088943|
+341|New India Scrap Traders|Maharashtra||
+342|dt: 01/08/2019|Maharashtra||newindia95@gmail.co
+343|90|Maharashtra||
+344|New Shivam Enteprises|Maharashtra||
+345|dt: 18/03/2020|Maharashtra||csashishbhadade@gma
+346|91|Maharashtra||
+347|NICHOLAS RECYCLING PRIVATE LIMITED|Maharashtra||
+348|dt: 12/04/2022|Maharashtra||info@ewasterecycling.
+349|92|Maharashtra||
+350|Om Recycling|Maharashtra||
+351|dt: 25/02/2020|Maharashtra||omrecycling@gmail.co
+352|93|Maharashtra||
+353|OM R V Interiors|Maharashtra||
+354|dt: 21/09/2022|Maharashtra||info@omrvinteriors.co
+355|94|Maharashtra||
+356|Pakeaza Traders|Maharashtra||shmsudeen_123@redif
+357|95|Maharashtra||
+358|Perfect E-Waste Recyclers|Maharashtra||perfectrecycler@gmail.
+359|96|Maharashtra|1807000003|
+360|Poona E-Waste Solutions|Maharashtra|1807000003|
+361|97|Maharashtra||
+362|Prabhunath Traders|Maharashtra||
+363|dt: 22/02/2019|Maharashtra||scrapcomputer11@gm
+364|98|Maharashtra||
+365|Process Recycling|Maharashtra||
+366|dt: 06/03/2020|Maharashtra||san.karande1@gmail.c
+367|----------------Page (7) Break----------------|Maharashtra||
+368|Progressive Recycler LLP.|Maharashtra||
+369|dt: 31/03/2021|Maharashtra||progressiverecycler@g
+370|100|Maharashtra|1807000005|
+371|Pune Greens Electronic Waste Recycler Pvt. Ltd.|Maharashtra|1807000005|punegreensewaste@gm
+372|101|Maharashtra||
+373|R T Corporation|Maharashtra||
+374|dt: 08/01/2021|Maharashtra|9324525208|rtc.iqbal@gmail.com9324525208
+375|R.K.E-Recycling International LLP|Maharashtra||
+376|dt: 03/03/2022|Maharashtra|9004211892|
+377|Rcube Recycling Pvt Ltd.|Maharashtra||
+378|Dismantler 230|Maharashtra||
+379|dt: 18/06/2021|Maharashtra||info@rcuberecycling.c
+380|104|Maharashtra||
+381|Recycling Future|Maharashtra||katekar.aniket@gmail.
+382|105|Maharashtra||
+383|Regreen Recycling|Maharashtra||
+384|dt: 01/11/2021|Maharashtra||info@regreenrecycling.
+385|106|Maharashtra||
+386|Reteck Envirotech Pvt. Ltd.|Maharashtra||
+387|dt: 21/09/2022|Maharashtra||amol.varhadi@reteck.i
+388|107|Maharashtra||
+389|Right E-waste Recycle|Maharashtra||
+390|dt: 21/09/2022|Maharashtra||santhanakumar@righte
+391|108|Maharashtra||
+392|Rolex Entrprises|Maharashtra||
+393|dt: 28/12/2020|Maharashtra|9820072030|31-05-2024rolex2030@gmail.com9820072030
+394|Royal Scrap Traders|Maharashtra||
+395|dt: 27/02/2019|Maharashtra|7028021132|omdhoot@gmail.com
+396|S. S. E-Waste Recyclers|Maharashtra|1807000001|ssewasterecyclers@gm
+397|111|Maharashtra||
+398|S.K. Enterprises|Maharashtra||
+399|dt: 22/02/2022|Maharashtra||skeprocessorsindia@ya
+400|----------------Page (8) Break----------------|Maharashtra||
+401|S K Enterprises|Maharashtra||
+402|dt: 21/09/2022|Maharashtra||skenterprises5798@gm
+403|113|Maharashtra||
+404|S. N. Brothers|Maharashtra||
+405|dt: 19/09/2022|Maharashtra||snbrothers74@gmail.c
+406|114|Maharashtra||
+407|Saani Enterprises|Maharashtra||
+408|dt: 29/07/2019|Maharashtra||shaikhjawed555@gmai
+409|115|Maharashtra||
+410|Sadab Traders|Maharashtra||
+411|dt: 25/06/2021|Maharashtra|9372670601|
+412|SAHARA ENTERPRISES|Maharashtra||
+413|dt: 24/08/2021|Maharashtra|9821761541|irfan2068@gmail.com
+414|Sahara Traders|Maharashtra||
+415|dt: 04/07/2022|Maharashtra||aashiyana10000@gmai
+416|118|Maharashtra||
+417|Sayma E-Waste Solutions|Maharashtra||
+418|119|Maharashtra||
+419|Scape E Recycler Private Limited|Maharashtra||
+420|dt: 08/04/2022|Maharashtra|9970062892|
+421|Shabbir Traders|Maharashtra||
+422|Dated 08/09/2022|Maharashtra||khanbashir5@gmail.co
+423|121|Maharashtra||
+424|Shifa Traders|Maharashtra||
+425|Dated 19/09/2022|Maharashtra||shifatreaders92@gmail
+426|122|Maharashtra||
+427|Sigma Enterprises|Maharashtra||
+428|dt:|Maharashtra||
+429|123|Maharashtra||
+430|SK E-Waste Disposal|Maharashtra||
+431|dt: 11/11/2020|Maharashtra||shadiqkhan50@gmail.
+432|124|Maharashtra||
+433|SOLAPUR ECON RECYFINE|Maharashtra||
+434|dt: 24/12/2021|Maharashtra||
+435|----------------Page (9) Break----------------|Maharashtra||
+436|Spas Computers Pvt. Ltd.|Maharashtra||
+437|126|Maharashtra||
+438|Star Envo Recycling (I) Private Limited|Maharashtra||
+439|dt: 19/09/2022|Maharashtra||envorecycling@gmail.c
+440|127|Maharashtra||
+441|Sultan Disposal Stores|Maharashtra||
+442|dt: 24/05/2019|Maharashtra||sultandisposalstores@g
+443|128|Maharashtra||
+444|Suritex Pvt.Ltd.|Maharashtra||
+445|dt: 28/12/2021|Maharashtra|9049981347|info@suritex.co.in
+446|THE2BROS|Maharashtra||
+447|dt: 22/04/2022|Maharashtra||Trade.The2bros@gmai
+448|130|Maharashtra||
+449|Trekomac Refurbs Pvt. Ltd.|Maharashtra||refurbs.trekomac@gma
+450|131|Maharashtra||
+451|Unity Enterprises|Maharashtra||unityenterprises.ue@g
+452|132|Maharashtra||
+453|Universal Waste Management|Maharashtra||
+454|dt: 28/06/2021|Maharashtra||snadeemalvi@gmail.co
+455|133|Maharashtra||
+456|Vatsala Enterprises|Maharashtra||
+457|dt: 21/09/2022|Maharashtra||sagarkakad2021@gmai
+458|134|Maharashtra||
+459|Vora Computers Pvt. Ltd.|Maharashtra||
+460|dt: 19/11/2019|Maharashtra||voracomputers_pl@hot
+461|135|Maharashtra||
+462|Wonder Print Technologies|Maharashtra||
+463|dt: 25/02/2020|Maharashtra||sakaria@wonderprint.i
+464|136|Maharashtra||
+465|Yasin Scrap|Maharashtra||
+466|dt: 21/09/2022|Maharashtra||kaileshmohite@gmail.c
+467|----------------Page (10) Break----------------|Maharashtra||
+468|Sulakshana Circuits Ltd (SCL)|Hyderabad|+919866194011|information@sclpcb.com
+469|Argus Embedded Systems|Hyderabad|+917093535378|sales@emsysargus.com
+470|Srilin Electronics|Hyderabad|+914027122842|info@srilinelectronics.com
+471|Elite Circuit Technologies|Hyderabad|+919440436312|info@elitecircuits.com
+472|Apollo Micro Systems|Hyderabad|+914027167040|marketing@apollo-micro.com
+473|Anuvega Technologies|Hyderabad|+918790958936|sales@anuvega.com
+474|Kernex Microsystems|Hyderabad|+918414667600|info@kernex.in
+475|CircuitBEES Technologies|Hyderabad|+916300620284|info@circuitbees.com
+476|Flashline EMS Pvt Ltd|Hyderabad|+918121020371|sales@flashlineems.com
+477|MIC Electronics Ltd|Hyderabad|+914027122222|info@micelectronics.com
+478|Shankra Research & Dev|Hyderabad|+919177118833|info@shankraresearch.com
+479|E-Systems Ai-Tech|Hyderabad|+919100946270|sales@e-systems.in
+480|Ess Gee Electronics|Hyderabad|+919848032152|essgee.hyd@gmail.com
+481|IMTS Hub Pvt Ltd|Hyderabad|+916309800412|info@imts-hub.com
+482|Linear Circuits|Hyderabad|+919000506000|info@linearcircuits.com
+483|Planet Sigma Embedded|Hyderabad|+917702611123|info@planetsigma.com
+484|Reliable Technosystems|Hyderabad|+918106485353|sales@reliabletechnosystems.com
+485|Sri Micro Systems|Hyderabad|+919849032214|srimicrosystems@gmail.com
+486|TechFLUENT Solutions|Hyderabad|+914024228229|info@techfluent.in
+487|Vaaluka Solutions|Hyderabad|+918125472547|info@vaaluka.com
+488|Veratroniks|Hyderabad|+918096408842|info@veratroniks.com
+489|Meba Circuits|Hyderabad|+914027121444|mebacircuits@yahoo.com
+490|Circuit Labs|Hyderabad|+914027260140|circuitlabs@rediffmail.com
+491|Sapient Systems|Hyderabad|+914023077585|sapient_systems@yahoo.co.in
+492|Reliance Elektronik|Telangana|+914027142252|rel.elek@gmail.com

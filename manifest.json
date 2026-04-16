@@ -1,0 +1,21 @@
+{
+  "name": "E-Waste Locator",
+  "short_name": "eLocate",
+  "description": "Find nearby e-waste recyclers and collection points.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4b2a48",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192"
+    },
+    {
+      "src": "favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ]
+}

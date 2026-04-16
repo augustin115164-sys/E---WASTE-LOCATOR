@@ -1,0 +1,151 @@
+{
+  "chatbot_configuration": {
+    "name": "EcoDropBot",
+    "description": "An AI assistant for an e-waste facility locator app, helping users find drop-off locations, check accepted items, and schedule pickups.",
+    "language": "en-US",
+    "welcome_message": "Hi there! Welcome to EcoDrop. I can help you find nearby e-waste recycling facilities, verify accepted electronics, or schedule a bulk pickup. What can I help you with today?",
+    "fallback_message": "I didn't quite catch that. You can ask me to 'find a nearby facility', 'check if an item is accepted', or 'schedule a pickup'.",
+    "entities": [
+      {
+        "name": "electronic_device",
+        "synonyms": [
+          "smartphone",
+          "phone",
+          "laptop",
+          "computer",
+          "PC",
+          "tablet",
+          "TV",
+          "television",
+          "monitor",
+          "battery",
+          "printer",
+          "microwave",
+          "refrigerator",
+          "cables",
+          "charger"
+        ]
+      },
+      {
+        "name": "location",
+        "description": "User's city, state, or ZIP code to locate facilities."
+      }
+    ],
+    "intents": [
+      {
+        "intent_name": "greeting",
+        "training_phrases": [
+          "Hello",
+          "Hi",
+          "Hey there",
+          "Good morning",
+          "I need help"
+        ],
+        "responses": [
+          "Hello! I'm here to help you responsibly recycle your e-waste. Do you need to find a drop-off location or check if your item is accepted?"
+        ]
+      },
+      {
+        "intent_name": "locate_facility",
+        "training_phrases": [
+          "Where can I drop off e-waste?",
+          "Find a recycling center near me",
+          "Nearest facility",
+          "Where is the closest drop off point?",
+          "I have e-waste to dispose of"
+        ],
+        "parameters": [
+          {
+            "name": "location",
+            "required": true,
+            "prompts": [
+              "Could you please provide your ZIP code or city name so I can find the closest facilities?",
+              "I'd be happy to find a facility for you. What is your current ZIP code?"
+            ]
+          }
+        ],
+        "responses": [
+          "Thanks! Searching for authorized e-waste facilities near {location}... Here are the top 3 closest locations: [API_INJECTION_FACILITIES]"
+        ]
+      },
+      {
+        "intent_name": "check_accepted_items",
+        "training_phrases": [
+          "Do you accept old TVs?",
+          "Can I recycle my laptop here?",
+          "What items do facilities take?",
+          "Is a microwave considered e-waste?",
+          "Can I throw away batteries?"
+        ],
+        "parameters": [
+          {
+            "name": "electronic_device",
+            "required": false,
+            "prompts": [
+              "What specific electronic device are you trying to recycle?"
+            ]
+          }
+        ],
+        "responses": [
+          "Most of our partnered facilities accept {electronic_device}. However, I recommend checking the specific facility's page in our app to confirm any disposal fees or restrictions.",
+          "We have specific drop-off points for {electronic_device}. Would you like me to find the nearest one?"
+        ]
+      },
+      {
+        "intent_name": "facility_hours",
+        "training_phrases": [
+          "What time does the center close?",
+          "Are they open on weekends?",
+          "Facility operating hours",
+          "When can I drop off my stuff?"
+        ],
+        "responses": [
+          "Operating hours vary by location. Generally, most centers are open Monday to Friday from 9 AM to 5 PM, and some have weekend hours. Please select a specific facility on the map to see its exact hours."
+        ]
+      },
+      {
+        "intent_name": "schedule_pickup",
+        "training_phrases": [
+          "Can someone pick up my old fridge?",
+          "I have too much e-waste to carry",
+          "Schedule a home pickup",
+          "Do you do curbside collection?"
+        ],
+        "responses": [
+          "We do offer bulk e-waste home pickups in select areas! I'll need to transfer you to the scheduling form. Would you like me to open the pickup request page?"
+        ]
+      },
+      {
+        "intent_name": "data_security_faq",
+        "training_phrases": [
+          "Is my data safe?",
+          "Do I need to wipe my hard drive?",
+          "What happens to my personal information?",
+          "How to delete data before recycling"
+        ],
+        "responses": [
+          "Data security is very important! We strongly recommend factory-resetting your devices and wiping all hard drives before drop-off. Many of our R2-certified facilities also provide secure data destruction services. Would you like a guide on how to wipe your device?"
+        ]
+      },
+      {
+        "intent_name": "goodbye",
+        "training_phrases": [
+          "Thank you",
+          "Thanks",
+          "That's all",
+          "Bye",
+          "Goodbye"
+        ],
+        "responses": [
+          "You're welcome! Thank you for choosing to recycle responsibly and protect our environment. Have a great day!"
+        ]
+      }
+    ],
+    "suggested_quick_replies": [
+      "Find Nearest Facility",
+      "Check Accepted Items",
+      "Schedule a Pickup",
+      "Data Wiping Guide"
+    ]
+  }
+}

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <title>Login — elocate.</title>
+  <meta name="description"
+    content="Sign in or create an account to access elocate. Find certified recycling centers near you." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Login CSS -->
+  <link rel="stylesheet" href="login.css" />
+</head>
+
+<body class="login-page">
+
+  <!-- Background Orbs -->
+  <div class="login-bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Back to Home -->
+  <a href="index.html" class="back-home" id="back-home">
+    ← Back to Home
+  </a>
+
+  <!-- ═══════════════════ LOGIN CARD ═══════════════════ -->
+  <div class="login-wrapper">
+    <div class="login-card">
+
+      <!-- Logo / Branding -->
+      <div class="login-brand" style="display: flex; flex-direction: column; align-items: center;">
+        <div style="width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, #c74883, #f59670); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 5px rgba(245, 150, 112, 0.2), 0 0 20px rgba(245, 150, 112, 0.45); margin-bottom: 12px; color: #fff; font-size: 2.5rem; font-family: sans-serif;">&#x267B;&#xFE0E;</div>
+        <h1 class="login-title" style="font-size: 2.6rem; font-weight: 800; text-transform: lowercase; letter-spacing: -1.2px;">e<span class="accent">locate.</span></h1>
+        <p class="login-subtitle" id="login-heading-text" style="margin-top: -6px;">Sign in to your account</p>
+      </div>
+
+      <!-- ═══ Social Auth Buttons ═══ -->
+      <div class="social-auth-section" id="social-auth-section">
+        <div class="social-auth-grid">
+
+          <!-- Google -->
+          <button class="social-btn google-btn" id="btn-google" type="button">
+            <span class="social-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A10.96 10.96 0 001 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+              </svg>
+            </span>
+            Google
+          </button>
+
+
+
+          <!-- Facebook (Demo Mode) -->
+          <button class="social-btn facebook-btn" id="btn-facebook" type="button">
+            <span class="social-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#1877F2">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </span>
+            Facebook
+          </button>
+
+          <!-- Apple -->
+          <button class="social-btn apple-btn" id="btn-apple" type="button">
+            <span class="social-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">
+                <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
+              </svg>
+            </span>
+            Apple
+          </button>
+
+          <!-- Telegram -->
+          <button class="social-btn telegram-btn" id="btn-telegram" type="button">
+            <span class="social-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#26A5E4">
+                <path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+            </span>
+            Telegram
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="auth-divider">
+        <span>or continue with</span>
+      </div>
+
+      <!-- ═══ Tab Switcher: Mobile / Email ═══ -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="mobile" id="tab-mobile" type="button">📱 Mobile</button>
+        <button class="auth-tab" data-tab="email" id="tab-email" type="button">✉️ Email</button>
+      </div>
+
+      <!-- ═══ Auth Forms Container ═══ -->
+      <div class="auth-form-container">
+
+        <!-- ─── MOBILE LOGIN PANEL ─── -->
+        <div class="auth-panel active" id="panel-mobile">
+          <form id="form-mobile" novalidate onsubmit="return false;">
+            
+            <div id="phone-input-group">
+              <div class="form-group">
+                <label class="form-label" for="mobile-username-input">Username <span style="color:var(--login-accent)">*</span></label>
+                <div class="form-input-wrapper">
+                  <input type="text" id="mobile-username-input" class="form-input" placeholder="Enter your username" required />
+                  <span class="form-icon">👤</span>
+                </div>
+                <span class="form-error" id="mobile-username-error">⚠ Username cannot be empty</span>
+              </div>
+
+              <div class="form-group" style="margin-top: 15px;">
+                <label class="form-label" for="phone-input">Mobile Number <span style="color:var(--login-accent)">*</span></label>
+                <div class="otp-row" style="display: flex; gap: 8px;">
+                  <select class="country-code-select" id="country-code" aria-label="Country code" style="flex: 0 0 90px; border-radius: var(--login-radius-sm); border: 1px solid var(--login-border); background: var(--login-surface); color: var(--login-text); padding: 0 10px;">
+                    <option value="+91">🇮🇳 +91</option>
+                    <option value="+1">🇺🇸 +1</option>
+                    <option value="+44">🇬🇧 +44</option>
+                  </select>
+                  <div class="form-input-wrapper" style="flex: 1;">
+                    <input type="tel" id="phone-input" class="form-input" placeholder="10-digit mobile number"
+                      maxlength="10" autocomplete="tel" required />
+                    <span class="form-icon">📞</span>
+                  </div>
+                </div>
+                <span class="form-error" id="phone-error">⚠ Please enter a valid 10-digit mobile number</span>
+              </div>
+
+              <!-- Recaptcha Container for Firebase -->
+              <div id="recaptcha-container" style="margin-top: 15px;"></div>
+
+              <button type="button" class="auth-submit-btn" id="send-otp-btn" style="margin-top: 20px;">Send OTP</button>
+            </div>
+
+            <!-- OTP INPUT GROUP (Hidden Initially) -->
+            <div id="otp-group" style="display: none; margin-top: 20px; text-align: center;">
+              <h4 style="color: var(--login-text); margin-bottom: 15px;">Enter OTP sent to your mobile</h4>
+              <div class="otp-inputs" style="display: flex; justify-content: center; gap: 8px; margin-bottom: 15px;">
+                <input type="text" class="form-input otp-digit" maxlength="1" style="width: 45px; height: 50px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 8px;" />
+                <input type="text" class="form-input otp-digit" maxlength="1" style="width: 45px; height: 50px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 8px;" />
+                <input type="text" class="form-input otp-digit" maxlength="1" style="width: 45px; height: 50px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 8px;" />
+                <input type="text" class="form-input otp-digit" maxlength="1" style="width: 45px; height: 50px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 8px;" />
+                <input type="text" class="form-input otp-digit" maxlength="1" style="width: 45px; height: 50px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 8px;" />
+                <input type="text" class="form-input otp-digit" maxlength="1" style="width: 45px; height: 50px; text-align: center; font-size: 1.4rem; font-weight: bold; border-radius: 8px;" />
+              </div>
+              <span class="form-error" id="otp-error" style="display: none; justify-content: center; margin-bottom: 15px;">⚠ Invalid OTP Code</span>
+              <button type="submit" class="auth-submit-btn" id="verify-otp-btn">Verify & Sign In</button>
+              
+              <div id="otp-timer" style="margin-top: 15px; font-size: 0.85rem; color: var(--login-text-muted);">
+                Didn't receive code? <span id="otp-countdown" style="font-weight: bold; margin-left: 5px;">00:30</span>
+                <a href="#" id="resend-otp-btn" style="display: none; color: var(--login-accent); text-decoration: none; margin-left: 5px;">Resend OTP</a>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- ─── EMAIL PANEL ─── -->
+        <div class="auth-panel" id="panel-email">
+          <form id="form-email" novalidate>
+
+            <!-- Signup-only: Name field -->
+            <div class="form-group signup-fields" id="signup-name-group" style="display: none;">
+              <label class="form-label" for="signup-name">Full Name</label>
+              <div class="form-input-wrapper">
+                <input type="text" id="signup-name" class="form-input" placeholder="Enter your full name"
+                  autocomplete="name" />
+                <span class="form-icon">👤</span>
+              </div>
+              <span class="form-error" id="name-error">⚠ Please enter your name</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="email-input">Email Address</label>
+              <div class="form-input-wrapper">
+                <input type="email" id="email-input" class="form-input" placeholder="you@example.com"
+                  autocomplete="email" />
+                <span class="form-icon">✉️</span>
+              </div>
+              <span class="form-error" id="email-error">⚠ Please enter a valid email address</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password-input">Password</label>
+              <div class="form-input-wrapper">
+                <input type="password" id="password-input" class="form-input" placeholder="Enter your password"
+                  autocomplete="current-password" />
+                <span class="form-icon">🔒</span>
+                <button type="button" class="password-toggle" id="password-toggle" aria-label="Toggle password visibility">👁️</button>
+              </div>
+              <span class="form-error" id="password-error">⚠ Password must be at least 8 characters</span>
+
+              <!-- Password strength (signup mode) -->
+              <div class="password-strength" id="password-strength">
+                <div class="strength-bar">
+                  <div class="strength-fill" id="strength-fill"></div>
+                </div>
+                <span class="strength-text" id="strength-text"></span>
+              </div>
+            </div>
+
+            <!-- Signup-only: Confirm password -->
+            <div class="form-group signup-fields" id="signup-confirm-group" style="display: none;">
+              <label class="form-label" for="confirm-password">Confirm Password</label>
+              <div class="form-input-wrapper">
+                <input type="password" id="confirm-password" class="form-input"
+                  placeholder="Re-enter your password" autocomplete="new-password" />
+                <span class="form-icon">🔒</span>
+              </div>
+              <span class="form-error" id="confirm-error">⚠ Passwords do not match</span>
+            </div>
+
+            <!-- Login extras -->
+            <div class="form-extra" id="form-extra-login">
+              <label class="remember-me">
+                <input type="checkbox" id="remember-me" />
+                Remember me
+              </label>
+              <a href="#" class="forgot-link" id="forgot-password">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="auth-submit-btn" id="email-submit-btn">Sign In</button>
+
+            <p class="terms-text" id="terms-text" style="display: none;">
+              By creating an account, you agree to our<br />
+              <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </p>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- ═══ Guest Access ═══ -->
+      <div class="guest-section">
+        <div class="auth-divider" style="margin-top: 16px;">
+          <span></span>
+        </div>
+        <button class="guest-btn" id="btn-guest" type="button">
+          👤 Continue as Guest
+        </button>
+      </div>
+
+      <!-- ═══ Sign Up / Sign In Toggle ═══ -->
+      <div class="signup-section" id="auth-toggle-section">
+        Don't have an account?
+        <a href="#" class="signup-link" id="auth-toggle-link">Create a new account</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="login-footer">
+    <p>© 2026 elocate. Built for a greener planet. 🌿</p>
+  </div>
+
+  <script>
+    if (window.location.protocol === 'file:') {
+      alert("⚠️ REAL AUTHENTICATION BLOCKED!\n\nYou are opening this file directly (file://). Browsers block modern authentication (Firebase / Modules) on local files for security reasons.\n\nTo make the buttons work, you MUST open this project using a local server (e.g., VS Code 'Live Server' extension) or host it online.");
+      // Show error directly on the UI
+      document.addEventListener("DOMContentLoaded", () => {
+        const errorDiv = document.createElement("div");
+        errorDiv.style.cssText = "background: #ef4444; color: white; padding: 20px; text-align: center; font-weight: bold; position: fixed; top: 0; left: 0; width: 100%; z-index: 9999;";
+        errorDiv.innerHTML = "🚨 Access Denied! Run this using Live Server (http://localhost:5500). Real authentication cannot run from a file:// path!";
+        document.body.appendChild(errorDiv);
+      });
+    }
+  </script>
+
+  <!-- Toast container -->
+  <div class="login-toast-container" id="login-toast-container"></div>
+
+  <!-- Loading overlay -->
+  <div class="login-loading-overlay" id="login-loading-overlay">
+    <div class="loading-spinner-large"></div>
+    <p class="loading-text" id="loading-text">Signing you in...</p>
+  </div>
+
+  <!-- Guest Modal -->
+  <div class="guest-modal-overlay" id="guest-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); z-index: 10000; align-items: center; justify-content: center;">
+    <div class="guest-modal-card" style="background: var(--login-surface); border: 1px solid var(--login-border); border-radius: var(--login-radius); padding: 30px; width: 90%; max-width: 400px; box-shadow: var(--login-shadow-xl);">
+      <h3 style="color: var(--login-text); font-size: 1.4rem; margin-bottom: 10px;">👤 Guest Login</h3>
+      <p style="color: var(--login-text-muted); font-size: 0.9rem; margin-bottom: 20px;">Please enter a username to continue as guest.</p>
+      
+      <div class="form-group">
+        <label class="form-label" for="guest-username">Username <span style="color:var(--login-accent)">*</span></label>
+        <div class="form-input-wrapper">
+          <input type="text" id="guest-username" class="form-input" placeholder="e.g. EcoWarrior99" />
+          <span class="form-icon">✏️</span>
+        </div>
+        <span class="form-error" id="guest-error" style="display: none; color: #ef4444; font-size: 0.85rem; margin-top: 5px;">⚠ Username is required</span>
+      </div>
+      
+      <div style="display: flex; gap: 10px; margin-top: 25px;">
+        <button class="btn btn-outline" id="close-guest-modal" style="flex: 1; padding: 12px; background: transparent; border: 1px solid var(--login-border); color: var(--login-text); border-radius: var(--login-radius-sm); cursor: pointer;">Cancel</button>
+        <button class="auth-submit-btn" id="confirm-guest-btn" style="flex: 1;">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login JS -->
+  <script type="module" src="login.js"></script>
+
+</body>
+</html>

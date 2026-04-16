@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <title>E-Waste Locator — Find Nearby Recyclers & Collection Centers</title>
+  <meta name="description" content="Locate e-waste recycling centers and collection points near you. Search by city or use your current location to properly dispose of electronic waste." />
+  
+  <!-- PWA & Mobile Optimization -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4b2a48">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" /> 
+  
+
+  <!-- Leaflet CSS & Plugins -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- Worm Canvas -->
+  <canvas id="worm-canvas"></canvas>
+
+  <!-- ═══════════════════ NAVBAR ═══════════════════ -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="#" class="logo" id="logo" style="display: flex; align-items: center; gap: 8px; font-weight:800; text-transform:lowercase; letter-spacing:-1px; text-decoration: none;">
+          <div class="logo-circle">&#x267B;&#xFE0E;</div>
+          <span>e<span class="logo-accent">locate.</span></span>
+        </a>
+      </div>
+      <div class="nav-right">
+        <ul class="nav-links">
+          <li><a href="#hero" class="nav-link active" id="nav-home">Home</a></li>
+          <li><a href="#how-it-works" class="nav-link" id="nav-how">How It Works</a></li>
+          <li><a href="#map-section" class="nav-link" id="nav-find">Find Centers</a></li>
+          <li><a href="#about" class="nav-link" id="nav-about">About</a></li>
+          <li><a href="provider.html" class="nav-link" id="nav-provider-link">Facility Provider</a></li>
+        </ul>
+        
+        <!-- AI Scan Button -->
+        <a href="#ai-scanner" class="btn btn-outline btn-sm" id="nav-ai-btn">
+          <span style="font-size: 1rem;">🤖</span>
+          <span class="ai-btn-text">AI Scan</span>
+        </a>
+
+        <!-- Login / Account (mutually exclusive) -->
+        <a href="login.html" class="nav-login-btn" id="nav-login">Login</a>
+
+        <div class="nav-account-wrapper" id="nav-account" style="display:none;">
+          <button class="nav-account-btn" id="nav-account-btn" aria-label="Account menu">
+            <span class="nav-avatar" id="nav-avatar">👤</span>
+          </button>
+          <div class="nav-account-dropdown" id="nav-account-dropdown">
+            <div class="account-dropdown-header">
+              <div class="account-avatar-large" id="account-avatar-large">👤</div>
+              <div class="account-info">
+                <p class="account-name" id="account-name">User</p>
+                <p class="account-email" id="account-email">user@demo.com</p>
+              </div>
+            </div>
+            <div class="account-dropdown-divider"></div>
+            <div class="account-dropdown-detail">
+              <span class="account-detail-label">Login Method</span>
+              <span class="account-detail-value" id="account-method">Email</span>
+            </div>
+            <div class="account-dropdown-detail">
+              <span class="account-detail-label">Member Since</span>
+              <span class="account-detail-value" id="account-date">—</span>
+            </div>
+            <div class="account-dropdown-divider"></div>
+            <button class="account-logout-btn" id="account-logout-btn">🚪 Logout</button>
+          </div>
+        </div>
+
+        <div class="settings-wrapper">
+          <button class="settings-btn" id="settings-btn" aria-label="Settings">⚙️</button>
+          <div class="settings-dropdown" id="settings-dropdown">
+            <div class="settings-group">
+              <label for="theme-switcher">Theme</label>
+              <select id="theme-switcher" class="theme-switcher" aria-label="Select Theme">
+                <optgroup label="── Classic ──">
+                  <option value="default">🌌 Default (Violet)</option>
+                  <option value="dark-grey">🩶 Dark Grey</option>
+                  <option value="white-green">🤍 White &amp; Green</option>
+                </optgroup>
+                <optgroup label="── New Themes ──">
+                  <option value="eco-green">🌿 Green &amp; Eco-Friendly</option>
+                  <option value="futuristic">⚡ Futuristic / Tech</option>
+                  <option value="earth-crisis">🌍 Earth Crisis</option>
+                  <option value="kids">🧒 Playful &amp; Educational</option>
+                  <option value="industrial">🏭 Industrial / Gritty</option>
+                  <option value="minimalist">💡 Minimalist / Clean</option>
+                  <option value="ocean">🌊 Ocean / Pollution</option>
+                  <option value="circular">🔄 Circular Economy</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="hamburger" id="hamburger-btn" aria-label="Toggle navigation">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div id="main-website">
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <header id="hero" class="hero-section">
+    <div class="hero-content">
+      <div class="hero-tag">🌿 Clean Earth Initiative</div>
+      <h1 class="hero-title">Find <span class="highlight">E-Waste Recyclers</span><br />Near You</h1>
+      <p class="hero-subtitle">Locate certified recycling centers and collection points in seconds. Protect the environment by properly disposing of your electronic waste.</p>
+      
+      <div class="hero-actions search-container">
+        <a href="#map-section" class="btn btn-primary">Find Centers</a>
+        <a href="#how-it-works" class="btn btn-outline">How It Works</a>
+      </div>
+    </div>
+    
+    <div class="hero-scroll-indicator">
+      <span>Scroll Down</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ HOW IT WORKS ═══════════════════ -->
+  <section id="how-it-works">
+    <div class="container">
+      <p class="section-tag">Simple Process</p>
+      <h2 class="section-title">How It Works</h2>
+      
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-number">01</span>
+          <span class="step-icon">📍</span>
+          <h3>Search Location</h3>
+          <p>Enter your city or area to find nearby certified recycling centers.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number">02</span>
+          <span class="step-icon">🗺️</span>
+          <h3>View Results</h3>
+          <p>Browse collection points on the map with directions and details.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-number">03</span>
+          <span class="step-icon">♻️</span>
+          <h3>Drop Off</h3>
+          <p>Visit the facility and responsibly dispose of your electronics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ MAP SECTION ═══════════════════ -->
+  <section id="map-section">
+    <div class="container">
+      <p class="section-tag">Explore Facilities</p>
+      <h2 class="section-title">Find E-Waste Centers Near You</h2>
+
+      <!-- Secondary search -->
+      <form id="map-search-form" class="map-search-bar">
+        <input type="text" id="map-search-input" placeholder="Search another location…" />
+        <button type="submit" id="map-search-btn" class="btn btn-primary btn-sm">Search</button>
+        <button type="button" id="map-locate-btn" class="btn btn-outline btn-sm">📍 My Location</button>
+      </form>
+
+      <div class="map-layout">
+        <div class="map-wrapper" style="position: relative;">
+          <div id="map"></div>
+          
+          <div id="routing-ui" class="routing-ui hidden">
+            <div class="routing-header">
+              <button id="close-routing-btn" class="btn-back">← Back</button>
+              <span class="routing-title">Directions</span>
+            </div>
+            <div id="routing-summary" class="routing-summary">
+              <div class="summary-details">
+                <span id="routing-eta" class="routing-eta">--</span>
+                <span id="routing-dist" class="routing-dist">--</span>
+              </div>
+              <div class="routing-nav-btns">
+                <button id="open-gmaps-nav-btn" class="btn-gmaps-nav btn-gmaps-nav-full">
+                  <span>🧭</span> Start Navigation
+                </button>
+                <button id="start-travel-btn" class="btn-start-travel">🚗 Live Tracking</button>
+              </div>
+            </div>
+            <div id="directions-panel" class="directions-panel"></div>
+          </div>
+
+          <div id="map-loader" class="map-loader hidden">
+            <div class="spinner"></div>
+            <span>Searching facilities…</span>
+          </div>
+        </div>
+        <div class="results-panel" id="results-panel">
+          <div class="results-header">
+            <h3>Nearby Facilities</h3>
+            <span id="results-count" class="results-count">0 found</span>
+          </div>
+          <div id="results-list" class="results-list">
+            <div class="results-placeholder">
+              <span class="placeholder-icon">🗺️</span>
+              <p>Search a location to discover nearby e-waste facilities.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ AI SCANNER ═══════════════════ -->
+  <section id="ai-scanner">
+    <div class="container">
+      <p class="section-tag">Smart Analysis · Gemini Vision</p>
+      <h2 class="section-title">AI E-Waste Scan Assistant</h2>
+
+
+
+      <div class="scanner-layout">
+        <div class="scanner-upload">
+          <div class="upload-zone" id="upload-zone">
+            <span class="upload-icon">📸</span>
+            <h3>Upload or Capture Image</h3>
+            <p>Drag &amp; drop a photo of your electronic item, or click to browse.</p>
+            <input type="file" id="scan-input" accept="image/*" hidden />
+            <button class="btn btn-outline btn-sm" style="margin-top: 15px;" onclick="document.getElementById('scan-input').click()">Browse Files</button>
+          </div>
+          <div class="upload-preview hidden" id="upload-preview">
+            <img id="preview-img" src="" alt="Item Preview" />
+            <div class="preview-actions">
+              <button class="btn btn-primary" id="analyze-btn">Analyze Item 🤖</button>
+              <button class="btn btn-outline" id="reset-scan-btn">Reset</button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="scanner-results">
+          <div class="results-placeholder" id="scan-placeholder">
+            <span class="placeholder-icon">🔍</span>
+            <p>Upload an image to see the AI analysis results.</p>
+          </div>
+
+          <div class="scan-loader hidden" id="scan-loader">
+            <div class="spinner"></div>
+            <span id="scan-loader-text">AI is analyzing your item...</span>
+          </div>
+
+          <div class="scan-report hidden" id="scan-report">
+            <div class="report-header">
+              <div>
+                <h3 id="report-device-type">Device Type</h3>
+                <span class="report-model-badge" id="report-model-badge">Demo Mode</span>
+              </div>
+              <span class="confidence-badge" id="report-confidence-badge">AI Analysis</span>
+            </div>
+            
+            <div class="report-grid">
+              <div class="report-card recyclable">
+                <h4>♻️ Recyclable</h4>
+                <div class="component-list" id="report-recyclable"></div>
+              </div>
+              <div class="report-card hazardous">
+                <h4>⚠️ Hazardous</h4>
+                <div class="component-list" id="report-hazardous"></div>
+              </div>
+              <div class="report-card non-recyclable">
+                <h4>🗑️ Non-Recyclable</h4>
+                <div class="component-list" id="report-non-recyclable"></div>
+              </div>
+            </div>
+
+            <div class="report-footer">
+              <div class="disposal-advice-box">
+                <strong>🏭 Disposal Advice</strong>
+                <p id="report-recommendation"></p>
+              </div>
+              <button class="btn btn-primary btn-sm" style="margin-top:14px;" onclick="document.getElementById('map-section').scrollIntoView({behavior: 'smooth'})">Find Nearest Facility 📍</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ ABOUT ═══════════════════ -->
+  <section id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-text">
+          <p class="section-tag">Our Mission</p>
+          <h2 class="section-title" style="text-align:left">Why Proper E-Waste Disposal Matters</h2>
+          <p>Electronic waste is the fastest-growing waste stream globally. Improper disposal leads to toxic chemicals
+            leaching into soil and water, causing serious health and environmental damage.</p>
+          <p><strong>E-Waste Locator</strong> connects you with certified recyclers and collection centers so your old
+            devices are handled responsibly — recovering valuable materials and keeping hazardous substances out of
+            landfills.</p>
+          <div class="about-features">
+            <div class="about-feature">
+              <span class="feature-check">✓</span>
+              <span>Certified recycling partners</span>
+            </div>
+            <div class="about-feature">
+              <span class="feature-check">✓</span>
+              <span>Data destruction guaranteed</span>
+            </div>
+            <div class="about-feature">
+              <span class="feature-check">✓</span>
+              <span>Free drop-off at most centers</span>
+            </div>
+            <div class="about-feature">
+              <span class="feature-check">✓</span>
+              <span>Environmentally compliant processes</span>
+            </div>
+          </div>
+        </div>
+        <div class="about-visual">
+          <div class="about-card card-1" data-ewaste="computers">
+            <span class="card-emoji">🖥️</span>
+            <p>Computers</p>
+          </div>
+          <div class="about-card card-2" data-ewaste="smartphones">
+            <span class="card-emoji">📱</span>
+            <p>Smartphones</p>
+          </div>
+          <div class="about-card card-3" data-ewaste="batteries">
+            <span class="card-emoji">🔋</span>
+            <p>Batteries</p>
+          </div>
+          <div class="about-card card-4" data-ewaste="printers">
+            <span class="card-emoji">🖨️</span>
+            <p>Printers</p>
+          </div>
+          <div class="about-card card-5" data-ewaste="televisions">
+            <span class="card-emoji">📺</span>
+            <p>Televisions</p>
+          </div>
+          <div class="about-card card-6" data-ewaste="accessories">
+            <span class="card-emoji">🎧</span>
+            <p>Accessories</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ EDUCATION ═══════════════════ -->
+  <section id="education">
+    <div class="container">
+      <p class="section-tag">Learn & Protect</p>
+      <h2 class="section-title">The Impact of E-Waste</h2>
+      <div class="edu-grid">
+        <div class="edu-card">
+          <div class="edu-icon">⚠️</div>
+          <h3>Harmful Components</h3>
+          <p>Electronics contain toxic materials like lead, mercury, cadmium, lithium (in batteries), and brominated flame retardants (BFRs) that require highly specialized handling.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">🌍</div>
+          <h3>Environmental Impact</h3>
+          <p>Improper disposal contaminates soil, pollutes local groundwater, releases toxic greenhouse gases into the air, and severely harms deeply interconnected ecosystems.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">🫀</div>
+          <h3>Human Health Risks</h3>
+          <p>Exposure to e-waste toxins can irreversibly affect the central nervous system, kidneys, lungs, and cause severe developmental problems in local communities.</p>
+        </div>
+        <div class="edu-card">
+          <div class="edu-icon">✅</div>
+          <h3>Safe Disposal Tips</h3>
+          <ul class="edu-list">
+            <li><span class="edu-list-icon">▪</span> Do not throw electronics in household trash</li>
+            <li><span class="edu-list-icon">▪</span> Use certified recycling facilities</li>
+            <li><span class="edu-list-icon">▪</span> Remove batteries before disposal</li>
+            <li><span class="edu-list-icon">▪</span> Donate or repair working devices</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ FOOTER ═══════════════════ -->
+  <footer id="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="logo-icon">♻</span>
+          <span class="logo-text">E-Waste<span class="logo-accent">Locator</span></span>
+          <p class="footer-tagline">Making e-waste recycling accessible for everyone.</p>
+        </div>
+        <div class="footer-links">
+          <a href="#hero">Home</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#map-section">Find Centers</a>
+          <a href="#about">About</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 elocate. Built for a greener planet. 🌿</p>
+      </div>
+    </div>
+  </footer>
+  </div> <!-- /main-website -->
+
+  <!-- ═══════════════════ E-WASTE INFO MODAL ═══════════════════ -->
+  <div class="modal-overlay" id="ewaste-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close" aria-label="Close Modal">&times;</button>
+      <div class="modal-emoji" id="modal-emoji">🖥️</div>
+      <h3 class="modal-title" id="modal-title">Computers</h3>
+      <div class="modal-body">
+        <div class="modal-section">
+          <h4>⚠️ Harmful Components</h4>
+          <p id="modal-components">...</p>
+        </div>
+        <div class="modal-section">
+          <h4>🌍 Environmental & Health Effects</h4>
+          <p id="modal-effects">...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ═══════════════════ BOOKING MODAL ═══════════════════ -->
+  <div id="booking-modal-overlay" class="booking-overlay" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title" style="display:none;">
+    <div class="booking-modal">
+      <!-- Header -->
+      <div class="booking-modal-header">
+        <div class="booking-header-left">
+          <div class="booking-icon">📅</div>
+          <div>
+            <h2 id="booking-modal-title" class="booking-title">Book Pickup</h2>
+            <p class="booking-facility-name" id="booking-facility-name">—</p>
+          </div>
+        </div>
+        <button class="booking-close-btn" id="booking-close-btn" aria-label="Close booking form">✕</button>
+      </div>
+
+      <!-- Form -->
+      <form id="booking-form" class="booking-form" novalidate>
+        <input type="hidden" id="booking-facility-id" />
+        <input type="hidden" id="booking-facility-email" />
+        <input type="hidden" id="booking-facility-address" />
+
+        <div class="booking-form-grid">
+          <!-- Customer Name -->
+          <div class="booking-field">
+            <label class="booking-label" for="bk-name">Full Name <span class="req">*</span></label>
+            <div class="booking-input-wrap">
+              <span class="booking-field-icon">👤</span>
+              <input type="text" id="bk-name" class="booking-input" placeholder="Enter your full name" required autocomplete="name" />
+            </div>
+            <span class="booking-field-error" id="bk-name-error"></span>
+          </div>
+
+          <!-- Email -->
+          <div class="booking-field">
+            <label class="booking-label" for="bk-email">Email Address <span class="req">*</span></label>
+            <div class="booking-input-wrap">
+              <span class="booking-field-icon">✉️</span>
+              <input type="email" id="bk-email" class="booking-input" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <span class="booking-field-error" id="bk-email-error"></span>
+          </div>
+
+          <!-- Mobile -->
+          <div class="booking-field">
+            <label class="booking-label" for="bk-mobile">Mobile Number <span class="req">*</span></label>
+            <div class="booking-input-wrap">
+              <span class="booking-field-icon">📞</span>
+              <input type="tel" id="bk-mobile" class="booking-input" placeholder="10-digit number" maxlength="10" required autocomplete="tel" inputmode="numeric" />
+            </div>
+            <span class="booking-field-error" id="bk-mobile-error"></span>
+          </div>
+
+          <!-- Pickup Date -->
+          <div class="booking-field">
+            <label class="booking-label" for="bk-date">Pickup Date <span class="req">*</span></label>
+            <div class="booking-input-wrap">
+              <span class="booking-field-icon">📆</span>
+              <input type="date" id="bk-date" class="booking-input" required />
+            </div>
+            <span class="booking-field-error" id="bk-date-error"></span>
+          </div>
+
+          <!-- Address (full width) -->
+          <div class="booking-field full-col">
+            <label class="booking-label" for="bk-address">Pickup Address <span class="req">*</span></label>
+            <div class="booking-input-wrap">
+              <span class="booking-field-icon">📍</span>
+              <input type="text" id="bk-address" class="booking-input" placeholder="Enter your complete address" required autocomplete="street-address" />
+            </div>
+            <span class="booking-field-error" id="bk-address-error"></span>
+          </div>
+
+          <!-- Item Description (full width) -->
+          <div class="booking-field full-col">
+            <label class="booking-label" for="bk-items">Item Description <span class="req">*</span></label>
+            <div class="booking-input-wrap booking-textarea-wrap">
+              <span class="booking-field-icon" style="top:14px;">📦</span>
+              <textarea id="bk-items" class="booking-input booking-textarea" placeholder="Describe the e-waste items (e.g. 2 old laptops, 1 broken TV, batteries...)" required rows="3"></textarea>
+            </div>
+            <span class="booking-field-error" id="bk-items-error"></span>
+          </div>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="booking-status-banner" id="booking-status-banner" style="display:none;"></div>
+
+        <!-- Submit -->
+        <button type="submit" class="booking-submit-btn" id="booking-submit-btn">
+          <span class="booking-submit-text">📤 Confirm Booking</span>
+          <span class="booking-submit-loader" style="display:none;">⏳ Sending...</span>
+        </button>
+        <p class="booking-note">A confirmation email will be sent instantly to the facility provider.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leaflet JS & Plugins -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Data JS -->
+  <script src="data.js"></script>
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <!-- App JS -->
+  <script src="app.js"></script>
+  <!-- Booking JS -->
+  <script src="booking.js"></script>
+  <!-- Provider Dashboard JS -->
+  <script src="provider.js"></script>
+</body>
+
+</html>
